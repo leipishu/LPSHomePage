@@ -12,3 +12,6 @@ yarn-error.log*
 
 # 构建期由 scripts/gen-git.mjs 生成
 public/git-log.json
+
+# 本地工作区数据
+.workbuddy-ai/

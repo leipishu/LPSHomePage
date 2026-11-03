@@ -338,7 +338,9 @@ html[data-theme='yourtheme'] {
 
 Vite 静态站点，`npm run build` 后把 `dist/` 丢给任意静态托管即可。
 
-**Vercel**：导入仓库，Framework Preset 自动识别为 Vite，Build `npm run build`，Output `dist`。
+**Vercel**：仓库里的 `vercel.json` 已经写好 `framework: vite`、`buildCommand: npm run build`、`outputDirectory: dist`，导入仓库直接部署即可。**如果这个项目在 Vercel 上是迁移前就存在的**，Dashboard 里的 Framework Preset 还停在 `Other`（Build 为空、Output 为 `.`），会被 `vercel.json` 覆盖，不用手动改；想手动改也可以，把 Preset 选成 Vite 即可。
+
+> Vercel 是浅克隆，`git log` 只有一条记录，`scripts/gen-git.mjs` 会自动把 `config.json` 里的历史快照接在后面，`git log` 依旧是完整的一串。
 
 **GitHub Pages / Netlify / Nginx**：同上。部署在子路径时，在 `vite.config.ts` 里加 `base: '/repo-name/'`。
 
