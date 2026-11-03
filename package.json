@@ -4,7 +4,10 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
+    "gen:git": "node scripts/gen-git.mjs",
+    "predev": "npm run gen:git",
     "dev": "vite",
+    "prebuild": "npm run gen:git",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit"

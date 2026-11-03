@@ -60,7 +60,7 @@
     "windowDrag": true
   },
   "statusBar": {
-    "branch": "main",
+    "branch": "master",
     "encoding": "UTF-8",
     "eol": "LF",
     "shell": "bash"
@@ -148,7 +148,7 @@
     "terminal": "leipishu-term"
   },
   "git": {
-    "branch": "main",
+    "branch": "master",
     "remote": "https://github.com/leipishu/LPSHomePage.git",
     "commits": [
       { "hash": "5e7f492", "msg": "source link" },

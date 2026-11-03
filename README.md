@@ -33,6 +33,8 @@ leipishu-terminal/
 ├── index.html                入口，含首屏主题预置脚本
 ├── vite.config.ts
 ├── tsconfig.json
+├── scripts/
+│   └── gen-git.mjs           导出 git log → public/git-log.json
 ├── public/
 │   ├── config.json           ★ 所有可配置内容，运行时读取
 │   ├── favicon.ico
@@ -84,9 +86,12 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # 类型检查 + 打包到 dist/
 npm run preview    # 预览构建结果
+npm run gen:git    # 手动导出提交记录（dev / build 前会自动跑）
 ```
 
 > `config.json` 是通过 `fetch` 读取的，直接双击 `index.html`（`file://`）会被浏览器拦掉，页面会显示错误提示。
+
+`dev` 和 `build` 之前会先跑 `scripts/gen-git.mjs`，把 `git log` 的结果写进 `public/git-log.json`（最近 40 条），所以终端里的 `git log` 永远是最新的真实提交，不用手抄 hash。没有 git 环境时脚本会跳过，前端退回 `config.json` 里的 `git` 快照。
 
 ## 配置
 
@@ -110,7 +115,7 @@ npm run preview    # 预览构建结果
 | `aliases` | 命令别名，值可以带参数，如 `"ll": "ls -l"` |
 | `commands` | 可选，覆盖 `help` 里显示的命令描述 |
 | `about` / `contact` / `neofetch` | 对应命令的输出内容 |
-| `git` | `git log` 展示的提交记录与远端地址 |
+| `git` | `git log` 的兜底数据（分支、远端、提交快照）；正常情况下读构建期自动导出的 `git-log.json` |
 
 ### 功能开关
 
