@@ -1,316 +1,346 @@
 # [LEIPISHU Terminal Homepage](https://home.leipishu.com)
 
-极客风格的终端式个人主页。零依赖，纯原生 HTML / CSS / JavaScript（ES Modules），无构建步骤。
+终端风格的个人主页。Vue 3 + TypeScript + Vite，没有 UI 框架，没有后端，也没有统计脚本。
+
+页面本身就是一个可用的 shell：输入命令、切换主题、翻虚拟文件系统，背景还有一条自己会找路的贪吃蛇。
 
 ## 特性
 
-- **可交互终端** —— 支持命令输入、历史记录、Tab 补全、Ctrl+L 清屏、粘性滚动
-- **背景贪吃蛇** —— AI 自动寻路作为氛围层，也可切换为玩家模式手动玩，**支持触屏滑动 + 虚拟方向键**
-- **8 套主题** —— 下拉切换，选择存入 localStorage，跟随主题变色
-- **主题化光标** —— 箭头 / 指针 / 文本 / 拖拽四种状态全用主题色 SVG 重绘
-- **鼠标跟随光晕** —— 背景光晕平滑跟随鼠标，颜色随主题变化
-- **自定义右键菜单** —— 上下文感知，支持链接 / 终端 / 游戏三种场景
-- **可拖动终端窗口** —— 鼠标按住标题栏拖动，双击标题栏或点 Reset 归位
-- **Hero 区** —— 头像、ANSI Shadow 大字、签名、社交图标
-- **终端状态栏** —— 分支 / 编码 / Shell / 实时时钟
-- **开场动画** —— 打字机式逐行输出，配置驱动
-- **彩蛋命令** —— `matrix` 数字雨、`weather` 实时天气、`history` 历史记录
-- **配置化** —— 除 CSS 外的一切都在 `config.json` 里
-- **功能开关** —— `features` 里一键关闭光标 / 光晕 / 右键菜单 / 窗口拖动
+- **可交互终端** —— 命令注册表、历史记录、Tab 补全（命令名 + 路径）、`Ctrl+L` 清屏、`Ctrl+C` 取消、粘性滚动
+- **41 条命令** —— 文件系统、系统信息、网络、Git、彩蛋，`man` 有手册页
+- **虚拟文件系统** —— `cd` / `ls` / `cat` / `tree` / `grep` / `find` 都是真的，内容由 `config.json` 生成
+- **8 套配色** —— CSS 变量切换，选择存 localStorage，首屏前就应用，不会闪
+- **背景贪吃蛇** —— BFS + 洪水填充自动寻路，也可以切玩家模式手动玩，支持触屏滑动和虚拟方向键
+- **可拖拽 / 缩放的终端窗口** —— 8 方向缩放，双击标题栏归位，拖出视口有提示
+- **主题化光标** —— 箭头 / 指针 / 文本 / 拖拽 / 8 向缩放全部用主题色 SVG 重画
+- **右键菜单** —— 上下文感知：链接、终端、游戏中三种菜单，支持键盘导航
+- **配置驱动** —— 除样式外的内容都在 `public/config.json`，运行时 fetch，改完刷新即可
+
+## 技术栈
+
+| | |
+|---|---|
+| 框架 | Vue 3（`<script setup>` + Composition API） |
+| 语言 | TypeScript（strict，`vue-tsc` 全量检查） |
+| 构建 | Vite 6 |
+| 样式 | 原生 CSS + CSS 变量，无预处理器 |
+| 依赖 | 运行时只有 `vue` |
 
 ## 目录结构
 
 ```
 leipishu-terminal/
-├── index.html
-├── config.json          ★ 所有可配置内容
-├── README.md
-├── css/
-│   └── style.css        样式 + 8 套主题变量 + 光标 / 右键菜单 / 光晕
-├── js/
-│   ├── main.js          入口，串联各模块
-│   ├── config.js        加载 config.json
-│   ├── util.js          escapeHTML / rand / linkHTML
-│   ├── terminal.js      终端渲染、输入、历史、补全、粘性滚动
-│   ├── themes.js        主题切换 + 下拉菜单
-│   ├── hero.js          头像 / Banner / 签名 / 社交图标 / 页脚
-│   ├── commands.js      命令注册与执行
-│   ├── contextmenu.js   自定义右键菜单
-│   ├── intro.js         开场动画
-│   └── snake.js         背景贪吃蛇（AI + 玩家模式 + 触屏）
-└── assets/
-    ├── leipishu.jpg     头像
-    └── favicon.svg      站点图标
+├── index.html                入口，含首屏主题预置脚本
+├── vite.config.ts
+├── tsconfig.json
+├── public/
+│   ├── config.json           ★ 所有可配置内容，运行时读取
+│   ├── favicon.ico
+│   └── assets/leipishu.jpg   头像
+└── src/
+    ├── main.ts
+    ├── App.vue               启动流程：加载配置 → 主题 → 开场动画
+    ├── types/
+    │   ├── config.ts         config.json 的类型定义
+    │   └── term.ts           终端行的数据结构
+    ├── core/
+    │   ├── config.ts         fetch + 单例
+    │   ├── term.ts           输出缓冲区（text / segs / banner / link）
+    │   ├── prompt.ts         提示符
+    │   ├── history.ts        命令历史
+    │   ├── intro.ts          开场动画
+    │   ├── vfs.ts            虚拟文件系统 + 路径解析 + 补全
+    │   ├── snake.ts          背景贪吃蛇（AI / 玩家 / 绘制 / HUD）
+    │   ├── matrix.ts         数字雨开关
+    │   ├── env.ts            设备探测、sleep
+    │   ├── asset.ts          BASE_URL 拼接
+    │   └── commands/
+    │       ├── index.ts      汇总注册
+    │       ├── registry.ts   注册表、别名、解析、执行
+    │       ├── complete.ts   Tab 补全
+    │       ├── shell.ts      help / man / theme / echo ...
+    │       ├── fs.ts         ls / cd / cat / grep / find ...
+    │       ├── system.ts     neofetch / ps / df / ping ...
+    │       ├── web.ts        links / contact / open / weather
+    │       ├── git.ts        git log / status / branch / remote
+    │       └── extra.ts      game / matrix / coffee / rm
+    ├── composables/
+    │   ├── useTheme.ts       主题切换与持久化
+    │   ├── useWindow.ts      拖拽 / 8 向缩放 / 最小化 / 归位 / 离屏检测
+    │   ├── useTerminalGrid.ts 测量 cols×rows
+    │   ├── useThemedCursor.ts SVG 光标
+    │   ├── useContextMenu.ts 菜单状态机
+    │   └── windowKey.ts      provide/inject key
+    ├── components/           App / Hero / ThemeBar / Terminal* / Snake / Dpad ...
+    └── styles/
+        ├── themes.css        8 套配色变量
+        └── app.css           布局、终端、组件样式
 ```
 
-## 快速开始
-
-因使用了 ES Modules 和 `fetch('config.json')`，必须通过 HTTP 服务器访问：
+## 开发
 
 ```bash
-# Python 3 自带
-python3 -m http.server 8000
-
-# 或 Node
-npx serve .
-
-# 或任意静态服务器
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # 类型检查 + 打包到 dist/
+npm run preview    # 预览构建结果
 ```
 
-然后打开 `http://localhost:8000`。
+> `config.json` 是通过 `fetch` 读取的，直接双击 `index.html`（`file://`）会被浏览器拦掉，页面会显示错误提示。
 
-> 直接双击 `index.html` 会因 CORS 拦截导致 config 加载失败，页面会显示友好提示。
+## 配置
 
-## 配置（config.json）
+`public/config.json`，构建时原样复制到 `dist/`。**部署后改 `dist/config.json` 再刷新即可生效，不需要重新构建。**
 
 | 字段 | 作用 |
 |---|---|
-| `profile` | 用户名、签名、头像、窗口标题、提示符、favicon |
-| `social` | Hero 区社交图标行（id / label / url） |
-| `banner` | 顶部 ASCII 大字，数组，每行一条 |
-| `snake` | 背景贪吃蛇：开关、透明度、速度、长度上限、玩家模式速度 |
-| `features` | 功能开关：光标 / 光晕 / 右键菜单 / 窗口拖动（见下） |
-| `links` | `links` / `ls` 命令展示的链接列表 |
-| `themes` | 主题卡片列表（id / name / swatch） |
-| `defaultTheme` | 首次进入使用的主题 |
-| `storageKey` | localStorage 里存主题选择的 key |
-| `statusBar` | 终端状态栏左侧字段（branch / encoding / eol / shell） |
+| `profile` | 用户名、签名、头像、页面标题、窗口标题、提示符、仓库地址 |
+| `social` | Hero 区社交图标（`github` / `bilibili` / `mail` / `rss`） |
+| `banner` | ASCII 大字，一行一条 |
+| `snake` | 贪吃蛇：开关、透明度、AI 速度、长度上限、玩家速度 |
+| `links` | `links` 命令、开场动画、`open` 命令共用的链接表 |
+| `themes` | 主题列表（id 必须与 `themes.css` 里的选择器一致） |
+| `defaultTheme` | 首次访问使用的主题 |
+| `storageKey` | localStorage 里存主题的 key |
+| `features` | 功能开关，见下 |
+| `statusBar` | 状态栏左侧字段 |
 | `footer` | 页脚许可证信息 |
-| `intro` | 开场动画：延迟、每行内容 |
-| `text` | 所有 UI 文案（命令反馈、欢迎语等） |
-| `commands` | 各命令在 `help` 里显示的描述 |
-| `aliases` | 命令别名 |
-| `about` / `contact` / `neofetch` | 各命令的具体输出 |
+| `intro` | 开场动画：延迟与逐行内容 |
+| `text` | UI 文案（命令反馈、欢迎语、彩蛋台词） |
+| `aliases` | 命令别名，值可以带参数，如 `"ll": "ls -l"` |
+| `commands` | 可选，覆盖 `help` 里显示的命令描述 |
+| `about` / `contact` / `neofetch` | 对应命令的输出内容 |
+| `git` | `git log` 展示的提交记录与远端地址 |
 
-### 功能开关（features）
+### 功能开关
 
 ```json
 "features": {
-  "cursorGlow":   true,
+  "cursorGlow": true,
   "themedCursor": true,
-  "contextMenu":  true,
-  "windowDrag":   true
+  "contextMenu": true,
+  "windowDrag": true
 }
 ```
 
-| 字段 | 作用 | 关闭后的表现 |
-|---|---|---|
-| `cursorGlow` | 鼠标跟随光晕 | 背景不再有随鼠标移动的光圈 |
-| `themedCursor` | 主题化 SVG 光标 | 光标回到系统默认 |
-| `contextMenu` | 自定义右键菜单 | 右键不再弹菜单，恢复浏览器原生菜单 |
-| `windowDrag` | 拖动终端标题栏移动窗口 | 终端固定，**Reset 按钮和右键菜单里的 Reset 项同时隐藏** |
+| 字段 | 关闭后 |
+|---|---|
+| `cursorGlow` | 背景不再跟随鼠标发光 |
+| `themedCursor` | 光标回到系统默认 |
+| `contextMenu` | 右键恢复浏览器原生菜单 |
+| `windowDrag` | 终端固定，Reset 按钮与菜单项一并隐藏 |
 
-**规则**：
-- `true` 或省略 → 启用
-- `false` → 关闭
-- 整个 `features` 块缺失 → 全部按启用处理
+`true` 或省略即启用，`false` 关闭。
 
-### 换头像
+## 命令
 
-把图片放进 `assets/`，改 `config.json` 的 `profile.avatar`：
+`help` 按分组列出，`man <命令>` 查看用法，`which <命令>` 查看路径。
 
-```json
-"avatar": "assets/your-avatar.png"
-```
+### shell
 
-### 加链接
+| 命令 | 说明 |
+|---|---|
+| `help` (`?` `h`) | 列出命令 |
+| `man <cmd>` | 手册页 |
+| `which <cmd>` | 命令位置 |
+| `history` (`hist`) | 本次会话的历史 |
+| `clear` (`cls`) | 清屏 |
+| `echo <text>` | 回显 |
+| `date` | 当前时间 |
+| `whoami` | 用户名 |
+| `signature` (`sig`) | 签名 |
+| `banner` | 重打 ASCII 大字 |
+| `welcome` | 重打欢迎信息 |
+| `theme [name\|next\|list]` | 列出 / 切换主题 |
+| `license` | MIT 协议 |
 
-`links` 数组里加一条，`links` 命令和开场动画都会自动带上：
+### files
 
-```json
-{ "name": "github", "url": "https://github.com/you", "desc": "repositories" }
-```
+| 命令 | 说明 |
+|---|---|
+| `ls [-l] [-a] [path]` (`ll` `la`) | 列目录 |
+| `cd [path]` | 切目录，支持 `~` `..` 和绝对路径 |
+| `pwd` | 当前路径 |
+| `cat <file...>` | 打印文件 |
+| `head [-n N] <file>` | 前 N 行 |
+| `tree [-a] [path]` | 目录树 |
+| `grep [-n] [-i] <pattern> <file...>` | 文件内搜索，命中高亮 |
+| `find <name>` | 按文件名查找 |
 
-### 加社交图标
+### system
 
-`social` 数组里加一条，前提是 `js/hero.js` 的 `SOCIAL_ICONS` 里有对应 id 的 SVG：
+| 命令 | 说明 |
+|---|---|
+| `neofetch` (`info`) | 系统信息（主题、分辨率、运行时长、命令数） |
+| `uname [-a]` | 系统标识 |
+| `uptime` | 页面已运行时长 |
+| `ps` | 进程列表 |
+| `df [-h]` | 磁盘占用 |
+| `free [-h]` | 内存占用 |
+| `env` | 环境变量 |
+| `ping <host>` | 模拟 ping，四包 + 统计 |
 
-```json
-{ "id": "github", "label": "GitHub", "url": "https://github.com/you" }
-```
+### web
 
-已内置的图标 id：`github` / `bilibili` / `mail` / `rss` / `twitter` / `zhihu`。
+| 命令 | 说明 |
+|---|---|
+| `links` | 链接列表（可点击） |
+| `contact` | 联系方式 |
+| `about` | 关于本页 |
+| `open <name>` | 按名字打开链接 |
+| `weather [city]` (`w`) | 实时天气，数据来自 wttr.in |
 
-## 内置命令
+### extra
 
-| 命令 | 别名 | 说明 |
-|---|---|---|
-| `help` | `?` `man` | 列出所有命令 |
-| `whoami` | — | 输出用户名 |
-| `signature` | `sig` | 输出签名 |
-| `links` | `ls` | 列出所有链接（可点击） |
-| `banner` | — | 重打 ASCII 大字 |
-| `welcome` | — | 重打欢迎信息 |
-| `theme` | — | 列出/切换主题，如 `theme dracula` |
-| `game` | `play` `snake` | 进入贪吃蛇玩家模式 |
-| `history` | `hist` | 显示本次会话的命令历史 |
-| `matrix` | `neo` | 触发数字雨彩蛋（约 5 秒） |
-| `weather [city]` | `w` | 查询实时天气（默认当前位置） |
-| `about` | — | 关于本页 |
-| `contact` | — | 联系方式 |
-| `date` | — | 当前时间 |
-| `echo <文字>` | — | 回显 |
-| `neofetch` | `info` | 系统信息风格输出 |
-| `license` | — | 打印 MIT 协议 |
-| `clear` | `cls` | 清屏 |
-| `sudo` | — | 彩蛋 |
-| `exit` | — | 彩蛋 |
+| 命令 | 说明 |
+|---|---|
+| `game` (`play` `snake`) | 进入贪吃蛇玩家模式 |
+| `matrix` (`neo`) | 数字雨，约 5 秒 |
+| `git <log\|status\|branch\|remote>` | 这个页面的提交历史 |
+
+`help` 里不列出的：`sudo`、`exit`、`coffee`、`rm`。
 
 ## 快捷键
 
-- `↑` / `↓` —— 翻历史命令
-- `Tab` —— 补全命令名（多个候选会列出）
-- `Ctrl + L` —— 清屏
-- `Shift + 右键` —— 放行浏览器原生右键菜单（调试用）
-
-## 鼠标交互
-
-### 光晕
-
-鼠标移动时，背景出现柔和圆形光晕，平滑跟随；颜色自动继承当前主题的 `--glow` / `--glow2`。触屏设备自动关闭。
-
-### 主题化光标
-
-| 位置 | 光标形态 |
-|---|---|
-| 页面空白处 | 细线箭头（bg 填充 + accent 描边 + 内部高光） |
-| 链接 / 按钮 | 四角聚焦框 + 中心点 |
-| 终端屏幕内 / 输入框 | I-beam 竖线 + 中心点 |
-| 终端标题栏 | 方块 + 单环 |
-| 拖拽中 | 方块 + 实线环 + 虚线外环 |
-
-颜色随主题自动变化，切换主题时立即刷新。
-
-### 选中文本
-
-背景 = 主题 `--accent`，文字 = 主题 `--bg`，8 套主题全部自动适配。
-
-### 终端窗口拖动
-
-- 按住终端标题栏拖动
-- 双击标题栏或点顶部 **Reset** 按钮归位
-- 拖动时终端始终压住其他元素
-
-### 自定义右键菜单
-
-右键弹出终端风格菜单，内容随上下文变化：
-
-| 右键位置 | 菜单项 |
-|---|---|
-| 任意位置 | Copy / Paste / Select All / Cycle Theme / Minimize / Reset / About / Close |
-| 链接上 | 顶部显示 URL，追加 Open Link / Copy Link Address |
-| 终端屏幕内 | 追加 Play Snake / Clear Screen |
-| 游戏中 | 只显示 Exit Game |
-
-支持键盘导航：`↑↓` 移动、`Enter` 执行、`Esc` 关闭。
-
-## 贪吃蛇玩法
-
-默认是 AI 自动寻路，作为背景氛围层，透明度 55%。
-
-点顶部 **Play** 按钮或输入 `game` 进入玩家模式：
-
-### 桌面端
-
 | 按键 | 作用 |
 |---|---|
-| `W A S D` / `↑ ↓ ← →` | 移动 |
-| `Space` | 暂停 / 继续 |
-| `R` | 重开 |
-| `Esc` | 退出游戏 |
+| `↑` / `↓` | 翻历史 |
+| `Tab` | 补全命令名；`cd` / `ls` / `cat` 等命令补全路径 |
+| `Ctrl+L` | 清屏 |
+| `Ctrl+C` | 放弃当前输入 |
+| `Ctrl+U` | 清空当前行 |
+| `Shift+右键` | 放行浏览器原生菜单（调试用） |
 
-### 移动端
+## 虚拟文件系统
 
-- **屏幕任意位置滑动** 控制方向
-- **右下角虚拟方向键**（仅玩家模式显示）
+```
+/
+├── home/leipishu/          ← 登录后的家目录
+│   ├── README.md
+│   ├── about.txt
+│   ├── contact.txt
+│   ├── links.txt
+│   ├── .signature
+│   ├── .bashrc
+│   ├── projects/
+│   │   ├── terminal.md
+│   │   ├── mc-server.md
+│   │   └── mods.md
+│   └── logs/access.log
+├── etc/
+│   ├── motd
+│   ├── hostname
+│   └── os-release
+└── var/log/site.log
+```
 
-最高分存在 `localStorage` 的 `leipishu-snake-highscore`。
+文件内容写在 `src/core/vfs.ts` 里，`about.txt` / `contact.txt` / `links.txt` 由 `config.json` 生成。加一个文件就是往对应目录的 `children` 里加一条：
 
-## 主题定制
+```ts
+'notes.md': file(['# notes', '', 'whatever'])
+```
 
-### 加一套新主题
+## 主题
 
-**第一步**：在 `css/style.css` 加一段 CSS 变量：
+配色都在 `src/styles/themes.css`，一套主题就是一段 CSS 变量：
 
 ```css
-html[data-theme="yourtheme"] {
-    --bg: #000; --panel: rgba(...); --panel-bar: rgba(...);
-    --border: ...; --fg: ...; --cmd: ...;
-    --accent: ...; --link: ...; --link-hi: ...;
-    --muted: ...; --dim: ...;
-    --glow: ...; --glow2: ...;
-    --hover-bg: ...; --scan-opacity: 0.4;
-    --shadow: 0 0 90px rgba(...);
+html[data-theme='yourtheme'] {
+  --bg: #000; --panel: rgba(...); --panel-bar: rgba(...);
+  --border: ...; --fg: ...; --cmd: ...;
+  --accent: ...; --link: ...; --link-hi: ...;
+  --muted: ...; --dim: ...;
+  --glow: ...; --glow2: ...; --hover-bg: ...;
+  --scan-opacity: 0.4;
+  --shadow: 0 0 90px rgba(...);
 }
 ```
 
-可以复制现有的 `github` 那一段作模板。
+再去 `config.json` 的 `themes` 加一条 `{ "id": "yourtheme", "name": "Your Theme", "swatch": "..." }`。下拉菜单、`theme` 命令、贪吃蛇、光标、选中文字都会自动跟上。
 
-**第二步**：在 `config.json` 的 `themes` 里加一条：
+首屏主题在 `index.html` 的内联脚本里应用，用的是 `storageKey` 的默认值 `leipishu-theme`；改 `storageKey` 时记得同步改那一行。
 
-```json
-{ "id": "yourtheme", "name": "Your Theme", "swatch": "linear-gradient(135deg,#aaa,#bbb)" }
+## 加一条命令
+
+在对应的分组文件里加一个对象，注册表会自动收录：
+
+```ts
+{
+  name: 'hello',
+  group: 'shell',
+  desc: 'Say hello',
+  usage: 'hello <name>',
+  aliases: ['hi'],
+  run: (args) => term.text(`hello, ${args[0] ?? 'world'}`),
+}
 ```
 
-JS 不用改，下拉菜单、终端 `theme` 命令、贪吃蛇颜色、光标、选中文字都会自动跟上。
+输出用 `term`：
 
-### 关掉某个功能
+| 方法 | 用途 |
+|---|---|
+| `term.text(str, cls?)` | 一行纯文本 |
+| `term.segs([{ text, cls }])` | 一行多段样式 |
+| `term.field(label, value)` | 两列对齐（neofetch 那种） |
+| `term.link({ name, desc, url })` | 可点击的链接行 |
+| `term.banner(str)` | ASCII 大字 |
+| `term.blank()` | 空行 |
 
-- 关贪吃蛇：`config.json` 的 `snake.enabled` 设为 `false`
-- 关开场动画：`intro.enabled` 设为 `false`
-- 关光标 / 光晕 / 右键菜单 / 窗口拖动：`features` 里对应字段设为 `false`
-- 关状态栏某个字段：删掉对应文本即可
+`cls` 对应 CSS 里的 `.out` / `.ok` / `.warn` / `.err` / `.dim` / `.hi` / `.prompt-path` / `.brand` / `.sign`。
 
-## 加自定义命令
+异步命令直接 `async`，输出会落在输入框上方。
 
-编辑 `js/commands.js` 的 `registerDefaultCommands()`：
+## 交互
 
-```js
-register('hello', function (args) {
-    term.print('<span class="out">Hello, ' + escapeHTML(args[0] || 'world') + '!</span>');
-});
-```
+### 终端窗口
 
-然后在 `config.json` 的 `commands` 里加描述（`help` 会自动列出）：
+- 按住标题栏拖动，双击归位
+- 四角与四边共 8 个缩放手柄，最小 280×180
+- 拖出视口后底部出现提示，点 Reset 或双击标题栏回来
+- 黄点或 Minimize 按钮折叠成标题栏，再点展开
 
-```json
-"hello": "Say hello"
-```
+### 右键菜单
 
-如果命令要输出多行或异步输出（比如 fetch 请求），用 `term.printBeforeInput()` 而不是 `term.print()`，输出会落在用户敲下的命令下方、输入框上方。
+| 位置 | 菜单项 |
+|---|---|
+| 任意 | Copy / Paste / Select All / Cycle Theme / Minimize / About / Close |
+| 链接上 | 顶部显示 URL，追加 Open Link / Copy Link Address |
+| 终端内 | 追加 Play Snake / Clear Screen |
+| 游戏中 | 只显示 Exit Game |
 
-## 部署到 Vercel
+`↑↓` 移动、`Enter` 执行、`Esc` 关闭。
 
-### CLI（最快）
+### 光标与光晕
 
-```bash
-npm i -g vercel
-cd leipishu-terminal
-vercel            # 预览
-vercel --prod     # 生产
-```
+光标按元素类型切换形态（箭头 / 四角聚焦 / I-beam / 方块 + 环），颜色取自当前主题；切换主题立即重绘。鼠标光晕跟随指针，触屏自动关闭。
 
-### GitHub 自动部署
+## 贪吃蛇
 
-1. 推送到 GitHub
-2. 打开 [vercel.com/new](https://vercel.com/new)，导入仓库
-3. Framework Preset 选 **Other**，Build / Output 都留空
-4. Deploy
+默认是 AI 模式，作为背景层，透明度 0.55。AI 每步先 BFS 找食物，再用洪水填充评估每个候选方向的可活动空间，空间不够就绕开自己。
 
-之后 `git push` 会自动重新部署。
+点 Play 或输入 `game` 进入玩家模式：
 
-### 拖拽
+| 按键 | 作用 |
+|---|---|
+| `WASD` / 方向键 | 移动 |
+| `Space` | 暂停 / 继续 |
+| `R` | 重开 |
+| `Esc` | 退出 |
 
-在 [vercel.com/new](https://vercel.com/new) 直接把项目文件夹拖上去。
+触屏：屏幕滑动转向，轻点暂停 / 重开，右下角虚拟方向键。最高分存在 `localStorage` 的 `leipishu-snake-highscore`。
 
-> Vercel 是标准 HTTP 服务器，ES Modules 和 fetch 都能正常工作，不需要 `vercel.json`。
+## 部署
 
-## 浏览器兼容
+Vite 静态站点，`npm run build` 后把 `dist/` 丢给任意静态托管即可。
 
-- Chrome / Edge / Firefox / Safari 16+
-- 使用了 ES Modules、CSS 自定义属性、`backdrop-filter`、SVG data URI 光标
-- 不支持 IE
+**Vercel**：导入仓库，Framework Preset 自动识别为 Vite，Build `npm run build`，Output `dist`。
+
+**GitHub Pages / Netlify / Nginx**：同上。部署在子路径时，在 `vite.config.ts` 里加 `base: '/repo-name/'`。
+
+## 浏览器
+
+Chrome / Edge / Firefox / Safari 16+。用到了 ES2022、CSS 变量、`backdrop-filter`、SVG data URI 光标、`ResizeObserver`。不支持 IE。
 
 ## License
 
-使用MIT协议开源
+MIT
