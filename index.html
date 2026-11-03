@@ -2,152 +2,20 @@
 <html lang="zh-CN" data-theme="github">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark light">
     <title>leipishu</title>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <script>
+        /* 首屏前应用上次选择的主题，避免白/黑闪一下 */
+        try {
+            var saved = localStorage.getItem('leipishu-theme');
+            if (saved) document.documentElement.dataset.theme = saved;
+        } catch (e) { /* 隐私模式下 localStorage 会抛错 */ }
+    </script>
 </head>
 <body>
-
-<!-- ═══ Loading 遮罩 ═══ -->
-<div id="loading" class="loading">
-    <div class="loading-box">
-        <div class="loading-cursor">&gt;_</div>
-        <div class="loading-label">INITIALIZING</div>
-        <div class="loading-bar">
-            <span class="loading-fill"></span>
-        </div>
-        <div class="loading-info">
-            <span class="loading-status">booting...</span>
-            <span class="loading-percent">0%</span>
-        </div>
-    </div>
-</div>
-
-<!-- 鼠标跟随光晕层 -->
-<div id="cursor-glow" aria-hidden="true"></div>
-
-<canvas id="snake-bg" aria-hidden="true"></canvas>
-
-<button id="exitGameBtn" class="exit-game-btn" type="button" title="Exit game (ESC)">
-    <span class="esc-key">ESC</span>
-</button>
-
-<!-- 移动端虚拟方向键（仅玩家模式 + 触屏设备显示） -->
-<div id="dpad" class="dpad" aria-hidden="true"></div>
-
-<div class="wrap">
-    <div class="layout">
-
-        <!-- Hero -->
-        <div class="hero">
-            <img class="avatar" id="avatar" alt="avatar">
-            <pre class="banner" id="banner"></pre>
-            <div class="hero-sign" id="heroSign"></div>
-            <div class="social-row" id="socialRow"></div>
-        </div>
-
-        <!-- 主题下拉 + 操作按钮 -->
-        <div class="theme-bar">
-
-            <div class="theme-dropdown" id="themeDropdown">
-                <button class="theme-trigger" id="themeTrigger" type="button" aria-haspopup="true" aria-expanded="false">
-                    <span class="trigger-icon" id="triggerIcon"></span>
-                    <span class="trigger-label" id="triggerLabel">Theme</span>
-                    <span class="trigger-arrow">▾</span>
-                </button>
-                <div class="theme-menu" id="themeMenu" role="menu"></div>
-            </div>
-
-            <div class="action-btns">
-                <button class="action-btn game-btn" id="gameBtn" type="button" title="Play snake">
-                    <span class="action-dot game-dot"></span>
-                    <span class="action-label">Play</span>
-                </button>
-                <button class="action-btn min-btn" id="minBtn" type="button" title="Minimize / Restore">
-                    <span class="action-dot min-dot"></span>
-                    <span class="action-label">Minimize</span>
-                </button>
-                <button class="action-btn reset-btn" id="resetPosBtn" type="button" title="Reset window position">
-                    <span class="action-dot reset-dot"></span>
-                    <span class="action-label">Reset</span>
-                </button>
-            </div>
-
-        </div>
-
-        <!-- 终端框 -->
-        <div class="terminal" id="terminal">
-            <div class="titlebar" id="titlebar">
-                <div class="dots">
-                    <span class="dot r" title="Close"></span>
-                    <span class="dot y" id="yellowDot" title="Minimize"></span>
-                    <span class="dot g" title="Zoom"></span>
-                </div>
-                <div class="title" id="winTitle"></div>
-                <div class="title-spacer"></div>
-            </div>
-
-            <div class="screen" id="screen"></div>
-
-            <!-- 状态栏 -->
-            <div class="status-bar" id="statusBar">
-                <div class="sb-left">
-                    <span class="sb-branch">
-                        <span class="sb-branch-icon">⎇</span>
-                        <span id="sbBranch">main</span>
-                    </span>
-                    <span class="sb-sep">│</span>
-                    <span id="sbEncoding">UTF-8</span>
-                    <span class="sb-sep">│</span>
-                    <span id="sbEol">LF</span>
-                    <span class="sb-sep">│</span>
-                    <span id="sbShell">bash</span>
-                </div>
-                <div class="sb-center">
-                    <span class="sb-cwd">~/leipishu</span>
-                </div>
-                <div class="sb-right">
-                    <span class="sb-online">
-                        <span class="sb-online-dot"></span>
-                        <span>online</span>
-                    </span>
-                    <span class="sb-sep">│</span>
-                    <span id="sbTime">00:00:00</span>
-                    <span class="sb-sep">│</span>
-                    <span id="sbDate">--- --.--</span>
-                </div>
-            </div>
-
-            <div class="footer">
-    <span class="badge">
-        <span class="dot-mini"></span>
-        <span id="footerLicense"></span>
-    </span>
-                <span class="hide-mobile" id="footerCopyright"></span>
-
-                <span class="footer-sep hide-mobile">│</span>
-                <a class="footer-github hide-mobile"
-                   id="footerGithub"
-                   href="#"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   title="View source on GitHub">
-                    <svg class="footer-github-icon" viewBox="0 0 16 16" width="12" height="12"
-                         fill="currentColor" aria-hidden="true">
-                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-                    </svg>
-                    <span class="footer-github-label">Source</span>
-                </a>
-
-                <span class="spacer"></span>
-                <a id="footerLink" href="#" target="_blank" rel="noopener"></a>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<script type="module" src="js/main.js"></script>
+<div id="app"></div>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>
