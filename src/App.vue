@@ -1,141 +1,97 @@
 <script setup lang="ts">
-import { computed, onMounted, provide, ref } from 'vue'
-import BootScreen from './components/BootScreen.vue'
-import ConfigError from './components/ConfigError.vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import BackToTop from './components/BackToTop.vue'
 import ContextMenu from './components/ContextMenu.vue'
-import CursorGlow from './components/CursorGlow.vue'
-import Dpad from './components/Dpad.vue'
-import HeroPanel from './components/HeroPanel.vue'
-import OffscreenTip from './components/OffscreenTip.vue'
-import SnakeBackground from './components/SnakeBackground.vue'
-import TerminalWindow from './components/TerminalWindow.vue'
-import ThemeBar from './components/ThemeBar.vue'
-import { asset } from './core/asset'
-import { initCommands } from './core/commands'
-import { configState, loadConfig } from './core/config'
-import { sleep } from './core/env'
-import { playIntro } from './core/intro'
-import { exitPlayer, snakeState } from './core/snake'
-import { termState } from './core/term'
-import { initTheme } from './composables/useTheme'
-import { startThemedCursor } from './composables/useThemedCursor'
-import { useWindowController } from './composables/useWindow'
-import { windowKey } from './composables/windowKey'
+import SearchDialog from './components/SearchDialog.vue'
+import SiteFooter from './components/SiteFooter.vue'
+import SiteNav from './components/SiteNav.vue'
+import AboutView from './views/AboutView.vue'
+import HomeView from './views/HomeView.vue'
+import NotFoundView from './views/NotFoundView.vue'
+import PostsView from './views/PostsView.vue'
+import PostView from './views/PostView.vue'
+import { loadContributions } from './core/contributions'
+import { findPost } from './core/posts'
+import { initRouter, route } from './core/router'
+import { loadSite, siteState } from './core/site'
+import { initTheme } from './core/theme'
 
-const win = useWindowController()
-provide(windowKey, win)
-
-const { offscreen } = win
-
-const booting = ref(true)
-const progress = ref(4)
-const status = ref('booting...')
+const ready = ref(false)
 const error = ref('')
 
-const config = computed(() => configState.data)
-const playing = computed(() => snakeState.mode !== 'ai')
-
-function step(value: number, text: string): void {
-  progress.value = value
-  status.value = text
-}
-
-function preloadImage(src: string): Promise<void> {
-  return new Promise((resolve) => {
-    if (!src) {
-      resolve()
-      return
-    }
-    const img = new Image()
-    img.onload = () => resolve()
-    img.onerror = () => resolve()
-    img.src = src
-  })
-}
-
-function setFavicon(href: string): void {
-  if (!href) return
-  let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
-  if (!link) {
-    link = document.createElement('link')
-    link.rel = 'icon'
-    document.head.appendChild(link)
+const view = computed(() => {
+  switch (route.value.name) {
+    case 'posts':
+      return PostsView
+    case 'post':
+      return PostView
+    case 'about':
+      return AboutView
+    case 'notfound':
+      return NotFoundView
+    default:
+      return HomeView
   }
-  link.href = asset(href)
-}
+})
+
+const viewKey = computed(() => `${route.value.name}:${route.value.slug ?? ''}`)
+
+watch(
+  [route, () => siteState.data],
+  () => {
+    const data = siteState.data
+    if (!data) return
+    const base = data.profile.name
+    const name = route.value.name
+
+    if (name === 'post' && route.value.slug) {
+      const post = findPost(route.value.slug)
+      document.title = post ? `${post.title} — ${base}` : `找不到这篇文章 — ${base}`
+    } else if (name === 'posts') {
+      document.title = `文章 — ${base}`
+    } else if (name === 'about') {
+      document.title = `关于 — ${base}`
+    } else if (name === 'notfound') {
+      document.title = `找不到页面 — ${base}`
+    } else {
+      document.title = `${base} — ${data.profile.handle}`
+    }
+  },
+  { immediate: true, deep: false },
+)
 
 onMounted(async () => {
+  initTheme()
+  initRouter()
+
   try {
-    const data = await loadConfig()
-    step(22, 'reading config')
-
-    document.title = data.profile.pageTitle || data.profile.username
-    setFavicon(data.profile.favicon)
-    initTheme()
-
-    step(38, 'rendering hero')
-    await preloadImage(asset(data.profile.avatar))
-
-    step(52, 'loading assets')
-    initCommands()
-
-    step(64, 'starting shell')
-    await sleep(60)
-
-    step(84, 'wiring events')
-    await sleep(120)
-
-    step(100, 'ready')
-    await sleep(320)
-
-    booting.value = false
-    await sleep(460)
-
-    await playIntro()
-    termState.ready = true
-
-    if (data.features.themedCursor !== false) startThemedCursor()
+    await loadSite()
+    ready.value = true
+    void loadContributions()
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
-    booting.value = false
   }
 })
 </script>
 
 <template>
-  <Transition name="boot">
-    <BootScreen v-if="booting" :progress="progress" :status="status" />
-  </Transition>
+  <div class="backdrop" aria-hidden="true" />
 
-  <ConfigError v-if="!booting && error" :message="error" />
-
-  <template v-if="!booting && !error && config">
-    <CursorGlow v-if="config.features.cursorGlow !== false" />
-
-    <SnakeBackground v-if="config.snake.enabled" />
-
-    <button
-      v-if="playing"
-      class="exit-game-btn"
-      type="button"
-      title="Exit game (ESC)"
-      @click="exitPlayer()"
-    >
-      <span class="esc-key">ESC</span>
-    </button>
-
-    <div class="wrap">
-      <div class="layout">
-        <HeroPanel />
-        <ThemeBar />
-        <TerminalWindow />
-      </div>
-    </div>
-
-    <Dpad />
-
-    <ContextMenu v-if="config.features.contextMenu !== false" />
-
-    <OffscreenTip v-if="offscreen" @reset="win.reset()" />
+  <template v-if="ready">
+    <SiteNav />
+    <main>
+      <Transition name="page" mode="out-in">
+        <component :is="view" :key="viewKey" />
+      </Transition>
+    </main>
+    <SiteFooter />
+    <BackToTop />
+    <SearchDialog />
+    <ContextMenu />
   </template>
+
+  <div v-else-if="error" class="empty">
+    <p>站点配置没读到：{{ error }}</p>
+    <p>请确认 <code>config.json</code> 可访问。</p>
+  </div>
 </template>
