@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import Icon from './Icon.vue'
+import { copy } from '@/core/site'
+
+const text = copy()
 
 const show = ref(false)
 
@@ -22,7 +25,7 @@ function toTop(): void {
 
 <template>
   <Transition name="btt">
-    <button v-if="show" class="back-to-top" type="button" aria-label="回到顶部" @click="toTop">
+    <button v-if="show" class="back-to-top" type="button" :aria-label="text.actions.backTop" @click="toTop">
       <Icon name="arrow-up" :size="14" />
     </button>
   </Transition>

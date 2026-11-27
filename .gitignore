@@ -15,3 +15,9 @@ public/contributions.json
 
 # 本地工作区数据
 .workbuddy-ai/
+
+# 截图/调试用的临时产物
+assets-src/cdp/
+assets-src/*.png
+assets-src/*.html
+scripts/.shot.mjs

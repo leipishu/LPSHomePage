@@ -4,7 +4,9 @@ import Icon from './Icon.vue'
 import { allPosts, filterPosts, shortDate } from '@/core/posts'
 import { navigate } from '@/core/router'
 import { closeSearch, searchOpen } from '@/core/search'
+import { copy } from '@/core/site'
 
+const text = copy()
 const query = ref('')
 const active = ref(0)
 const inputEl = ref<HTMLInputElement | null>(null)
@@ -94,15 +96,15 @@ onUnmounted(() => {
   <Teleport to="body">
     <Transition name="dlg">
       <div v-if="searchOpen" class="dlg-scrim" @click.self="closeSearch()">
-        <div class="dlg" role="dialog" aria-modal="true" aria-label="搜索文章">
+        <div class="dlg" role="dialog" aria-modal="true" :aria-label="text.search.title">
           <label class="dlg-field">
             <Icon name="magnifying-glass" :size="16" />
             <input
               ref="inputEl"
               v-model="query"
               type="search"
-              placeholder="搜索文章…"
-              aria-label="搜索文章"
+              :placeholder="text.search.placeholder"
+              :aria-label="text.search.title"
             >
             <button class="dlg-esc" type="button" @click="closeSearch()">ESC</button>
           </label>
@@ -122,12 +124,12 @@ onUnmounted(() => {
             </li>
           </ul>
 
-          <p v-else class="dlg-empty">没有匹配的文章</p>
+          <p v-else class="dlg-empty">{{ text.search.empty }}</p>
 
           <div class="dlg-foot">
-            <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-            <span><kbd>Enter</kbd> 打开</span>
-            <span><kbd>Esc</kbd> 关闭</span>
+            <span><kbd>↑</kbd><kbd>↓</kbd> {{ text.search.select }}</span>
+            <span><kbd>Enter</kbd> {{ text.search.open }}</span>
+            <span><kbd>Esc</kbd> {{ text.search.close }}</span>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useId } from 'vue'
+import { site } from '@/core/site'
 import { WORDMARK_PATH, WORDMARK_VIEWBOX } from './wordmark-paths'
 
 /**
@@ -10,6 +11,7 @@ import { WORDMARK_PATH, WORDMARK_VIEWBOX } from './wordmark-paths'
  */
 
 const uid = useId()
+const name = site().profile.name
 const cutId = `wm-cut-${uid}`
 const gradId = `wm-grad-${uid}`
 
@@ -27,7 +29,7 @@ const ECHO = -15
     class="wordmark"
     :viewBox="`0 0 ${W} ${vh}`"
     role="img"
-    aria-label="雷劈树"
+:aria-label="name"
     preserveAspectRatio="xMinYMid meet"
   >
     <defs>

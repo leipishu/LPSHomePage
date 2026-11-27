@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { navigate } from '@/core/router'
+import { copy } from '@/core/site'
+
+const text = copy()
 </script>
 
 <template>
   <div class="list-page notfound">
-    <p class="notfound-code">404</p>
-    <h1>这一页不在了</h1>
+    <p class="notfound-code">{{ text.notFound.code }}</p>
+    <h1>{{ text.notFound.title }}</h1>
     <p class="list-lede">
-      链接可能过期，或者地址打错了。
-      <button class="link-btn" type="button" @click="navigate('/')">回首页</button>
-      看看别的。
+      {{ text.notFound.lede }}
+      <button class="link-btn" type="button" @click="navigate('/')">{{ text.notFound.home }}</button>
     </p>
   </div>
 </template>

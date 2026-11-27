@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, useId } from 'vue'
 import { prefersReducedMotion } from '@/core/env'
+import { site } from '@/core/site'
 import { LOGO_DOT, LOGO_DOTS, LOGO_INK, LOGO_PITCH, LOGO_VIEWBOX, LOGO_WARM } from './logo-paths'
 
 /**
@@ -15,6 +16,7 @@ import { LOGO_DOT, LOGO_DOTS, LOGO_INK, LOGO_PITCH, LOGO_VIEWBOX, LOGO_WARM } fr
  */
 
 const uid = useId()
+const name = site().profile.name
 const warmId = `mark-warm-${uid}`
 
 const warm = ref<SVGPathElement | null>(null)
@@ -254,7 +256,7 @@ onUnmounted(() => {
   <div class="mark">
     <span class="mark-glow" aria-hidden="true" />
 
-    <svg class="mark-svg" :viewBox="LOGO_VIEWBOX" role="img" aria-label="雷劈树标识">
+    <svg class="mark-svg" :viewBox="LOGO_VIEWBOX" role="img" :aria-label="`${name} 标识`">
       <defs>
         <linearGradient :id="warmId" x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stop-color="#ffd21f" />

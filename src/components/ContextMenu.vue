@@ -15,6 +15,7 @@ interface MenuItem {
 }
 
 const profile = site().profile
+const text = site().copy
 
 const open = ref(false)
 const left = ref(0)
@@ -24,9 +25,9 @@ const root = ref<HTMLElement | null>(null)
 
 let anchorUrl = ''
 
-async function copy(text: string): Promise<void> {
+async function copyText(value: string): Promise<void> {
   try {
-    await navigator.clipboard.writeText(text)
+    await navigator.clipboard.writeText(value)
   } catch {
     /* 没有剪贴板权限就安静失败 */
   }
@@ -42,27 +43,27 @@ function build(url: string | null): MenuItem[] {
   if (url) {
     list.push({
       id: 'open',
-      label: '在新标签页打开',
+      label: text.menu.open,
       icon: 'arrow-up-right-from-square',
       run: () => window.open(url, '_blank', 'noopener'),
     })
     list.push({
       id: 'copy-link',
-      label: '复制链接地址',
+      label: text.menu.copyLink,
       icon: 'copy',
-      run: () => void copy(url),
+      run: () => void copyText(url),
     })
   }
 
   list.push({
     id: 'copy-page',
-    label: '复制本页地址',
+    label: text.menu.copyPage,
     icon: 'copy',
-    run: () => void copy(location.href),
+    run: () => void copyText(location.href),
   })
   list.push({
     id: 'top',
-    label: '回到顶部',
+    label: text.menu.top,
     icon: 'arrow-up',
     run: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   })
@@ -71,17 +72,17 @@ function build(url: string | null): MenuItem[] {
 
   list.push({
     id: 'theme',
-    label: currentTheme.value === 'dark' ? '切换到浅色' : '切换到深色',
+    label: currentTheme.value === 'dark' ? text.actions.themeLight : text.actions.themeDark,
     icon: currentTheme.value === 'dark' ? 'sun' : 'moon',
     run: () => toggleTheme(),
   })
-  list.push({ id: 'about', label: '关于我', icon: 'user', run: () => navigate('/about') })
+  list.push({ id: 'about', label: text.menu.about, icon: 'user', run: () => navigate('/about') })
 
   list.push({ id: 'sep-2', label: '', sep: true })
 
   list.push({
     id: 'repo',
-    label: '查看源码',
+    label: text.menu.repo,
     icon: 'code',
     run: () => window.open(profile.repo, '_blank', 'noopener'),
   })

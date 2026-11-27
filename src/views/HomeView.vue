@@ -7,9 +7,10 @@ import Wordmark from '@/components/Wordmark.vue'
 import { contributions } from '@/core/contributions'
 import { allPosts } from '@/core/posts'
 import { navigate } from '@/core/router'
-import { site } from '@/core/site'
+import { fill, site } from '@/core/site'
 
 const config = site()
+const text = config.copy
 const profile = config.profile
 const skills = config.skills
 const social = config.social
@@ -77,14 +78,16 @@ const totalContrib = computed(() => contributions.value?.total)
           <p class="hero-statement">{{ profile.statement }}</p>
 
           <div class="hero-actions">
-            <a class="btn btn-solid" href="#/posts" @click.prevent="navigate('/posts')">读文章</a>
+            <a class="btn btn-solid" href="#/posts" @click.prevent="navigate('/posts')">
+              {{ text.actions.readPosts }}
+            </a>
             <a
               class="btn btn-line"
               :href="`https://github.com/${profile.github}`"
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub
+              {{ text.actions.github }}
             </a>
           </div>
         </div>
@@ -96,8 +99,8 @@ const totalContrib = computed(() => contributions.value?.total)
     <div class="page">
       <section id="skills" class="section">
         <div class="section-head">
-          <h2 v-reveal>技能</h2>
-          <p v-reveal="60" class="section-note">日常在用的东西</p>
+          <h2 v-reveal>{{ text.home.skillsTitle }}</h2>
+          <p v-reveal="60" class="section-note">{{ text.home.skillsNote }}</p>
         </div>
 
         <div class="skills">
@@ -115,21 +118,25 @@ const totalContrib = computed(() => contributions.value?.total)
 
       <section class="section">
         <div class="section-head">
-          <h2 v-reveal>最近写的</h2>
+          <h2 v-reveal>{{ text.home.postsTitle }}</h2>
           <a v-reveal="60" class="more" href="#/posts" @click.prevent="navigate('/posts')">
-            全部 {{ posts.length }} 篇
+            {{ fill(text.actions.allPosts, { n: posts.length }) }}
           </a>
         </div>
 
         <PostList v-if="latest.length" v-reveal :posts="latest" />
-        <p v-else class="empty">还没有文章。</p>
+        <p v-else class="empty">{{ text.home.postsEmpty }}</p>
       </section>
 
       <section class="section">
         <div class="section-head">
-          <h2 v-reveal>代码记录</h2>
+          <h2 v-reveal>{{ text.home.contribTitle }}</h2>
           <p v-reveal="60" class="section-note">
-            过去一年 {{ totalContrib ?? '—' }} 次提交
+            {{
+              totalContrib
+                ? fill(text.home.contribNote, { n: totalContrib })
+                : text.home.contribNone
+            }}
           </p>
         </div>
         <div v-reveal>
@@ -139,13 +146,15 @@ const totalContrib = computed(() => contributions.value?.total)
 
       <section class="section">
         <div class="section-head">
-          <h2 v-reveal>关于</h2>
-          <a v-reveal="60" class="more" href="#/about" @click.prevent="navigate('/about')">更多</a>
+          <h2 v-reveal>{{ text.home.aboutTitle }}</h2>
+          <a v-reveal="60" class="more" href="#/about" @click.prevent="navigate('/about')">
+            {{ text.actions.more }}
+          </a>
         </div>
 
         <div v-reveal class="about-grid">
           <div class="about-copy">
-            <p>{{ profile.bio[0] }}</p>
+            <p>{{ profile.shortBio }}</p>
           </div>
 
           <ul class="link-list">

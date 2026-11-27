@@ -22,15 +22,106 @@ export interface ProfileConfig {
   avatar: string
   role: string
   statement: string
-  bio: string[]
+  shortBio: string
   github: string
   repo: string
 }
 
+/** 界面上所有文案。改这里就够了，组件里不留硬编码文本。 */
+export interface CopyConfig {
+  nav: { home: string; posts: string; about: string; aria: string }
+  actions: {
+    readPosts: string
+    github: string
+    source: string
+    allPosts: string
+    more: string
+    backTop: string
+    search: string
+    searchTitle: string
+    themeDark: string
+    themeLight: string
+  }
+  home: {
+    skillsTitle: string
+    skillsNote: string
+    postsTitle: string
+    postsEmpty: string
+    contribTitle: string
+    contribNote: string
+    contribNone: string
+    aboutTitle: string
+  }
+  posts: {
+    title: string
+    lede: string
+    searchPlaceholder: string
+    searchClear: string
+    filterLabel: string
+    found: string
+    clear: string
+    empty: string
+  }
+  post: {
+    back: string
+    reading: string
+    tags: string
+    toc: string
+    minutes: string
+    newer: string
+    older: string
+    notFoundTitle: string
+    notFoundLede: string
+  }
+  about: {
+    title: string
+    links: string
+    contribTitle: string
+    contribNote: string
+  }
+  notFound: { code: string; title: string; lede: string; home: string }
+  search: {
+    title: string
+    placeholder: string
+    empty: string
+    select: string
+    open: string
+    close: string
+  }
+  menu: {
+    open: string
+    copyLink: string
+    copyPage: string
+    top: string
+    about: string
+    repo: string
+  }
+  contrib: {
+    label: string
+    summary: string
+    aria: string
+    day: string
+    failed: string
+    failedTail: string
+    publicOnly: string
+    less: string
+    more: string
+  }
+  footer: { rights: string }
+}
+
 export interface SiteConfig {
   profile: ProfileConfig
+  copy: CopyConfig
   social: SocialItem[]
   skills: SkillGroup[]
+}
+
+/** 把 `{n}` 这类占位符换成实际值 */
+export function fill(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    key in vars ? String(vars[key]) : whole,
+  )
 }
 
 const state = reactive<{ data: SiteConfig | null }>({ data: null })
@@ -46,6 +137,10 @@ export async function loadSite(url = `${import.meta.env.BASE_URL}config.json`): 
 export function site(): SiteConfig {
   if (!state.data) throw new Error('config.json has not been loaded')
   return state.data
+}
+
+export function copy(): CopyConfig {
+  return site().copy
 }
 
 export { state as siteState }

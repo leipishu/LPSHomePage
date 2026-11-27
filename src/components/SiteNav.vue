@@ -3,18 +3,19 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { asset } from '@/core/env'
 import { navigate, route } from '@/core/router'
-import { site } from '@/core/site'
 import { openSearch } from '@/core/search'
+import { copy, site } from '@/core/site'
 import { currentTheme, toggleTheme } from '@/core/theme'
 
 const profile = site().profile
+const text = copy()
 const theme = currentTheme
 
 const scrolled = ref(false)
 
 const links = [
-  { name: 'posts', label: '文章', path: '/posts' },
-  { name: 'about', label: '关于', path: '/about' },
+  { name: 'posts', label: text.nav.posts, path: '/posts' },
+  { name: 'about', label: text.nav.about, path: '/about' },
 ] as const
 
 const active = computed(() => route.value.name)
@@ -46,7 +47,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
         <span class="brand-text">{{ profile.name }}</span>
       </a>
 
-      <nav class="nav-links" aria-label="主导航">
+      <nav class="nav-links" :aria-label="text.nav.aria">
         <a
           v-for="item in links"
           :key="item.name"
@@ -61,8 +62,8 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
         <button
           class="nav-icon"
           type="button"
-          title="搜索（按 / 或 ⌘K）"
-          aria-label="搜索文章"
+          :title="text.actions.searchTitle"
+          :aria-label="text.actions.search"
           @click="openSearch()"
         >
           <Icon name="magnifying-glass" :size="15" />
@@ -71,8 +72,8 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
         <button
           class="theme-toggle"
           type="button"
-          :title="theme === 'dark' ? '切换到浅色' : '切换到深色'"
-          :aria-label="theme === 'dark' ? '切换到浅色' : '切换到深色'"
+          :title="theme === 'dark' ? text.actions.themeLight : text.actions.themeDark"
+          :aria-label="theme === 'dark' ? text.actions.themeLight : text.actions.themeDark"
           @click="toggleTheme()"
         >
           <Icon :name="theme === 'dark' ? 'sun' : 'moon'" :size="15" />

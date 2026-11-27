@@ -3,7 +3,9 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { findPost, formatDate, neighbors } from '@/core/posts'
 import { navigate, route } from '@/core/router'
+import { copy, fill } from '@/core/site'
 
+const text = copy()
 const post = computed(() => (route.value.slug ? findPost(route.value.slug) : undefined))
 const near = computed(() => (route.value.slug ? neighbors(route.value.slug) : {}))
 
@@ -51,12 +53,12 @@ function toHeading(id: string): void {
     <div class="post-grid">
       <aside v-reveal class="post-aside">
         <div class="card">
-          <p class="card-label">阅读</p>
-          <p class="card-value">约 {{ post.minutes }} 分钟</p>
+          <p class="card-label">{{ text.post.reading }}</p>
+          <p class="card-value">{{ fill(text.post.minutes, { n: post.minutes }) }}</p>
         </div>
 
         <div v-if="post.tags.length" class="card">
-          <p class="card-label">标签</p>
+          <p class="card-label">{{ text.post.tags }}</p>
           <div class="card-tags">
             <button
               v-for="tag in post.tags"
@@ -70,8 +72,8 @@ function toHeading(id: string): void {
           </div>
         </div>
 
-        <nav v-if="post.toc.length" class="card toc" aria-label="目录">
-          <p class="card-label">目录</p>
+        <nav v-if="post.toc.length" class="card toc" :aria-label="text.post.toc">
+          <p class="card-label">{{ text.post.toc }}</p>
           <button
             v-for="item in post.toc"
             :key="item.id"
@@ -88,7 +90,7 @@ function toHeading(id: string): void {
       <div class="post-main">
         <a class="back-link" href="#/posts" @click.prevent="navigate('/posts')">
           <Icon name="arrow-left" :size="12" />
-          所有文章
+          {{ text.post.back }}
         </a>
 
         <header v-reveal class="post-head">
@@ -97,7 +99,7 @@ function toHeading(id: string): void {
             <span class="meta-item">{{ formatDate(post.date) }}</span>
             <span class="meta-item">
               <Icon name="clock" :size="12" />
-              约 {{ post.minutes }} 分钟
+              {{ fill(text.post.minutes, { n: post.minutes }) }}
             </span>
             <span v-if="post.tags.length" class="meta-item">
               <Icon name="tag" :size="12" />
@@ -125,7 +127,7 @@ function toHeading(id: string): void {
           >
             <span class="post-nav-dir">
               <Icon name="arrow-left" :size="11" />
-              更新
+              {{ text.post.newer }}
             </span>
             <span class="post-nav-title">{{ near.prev.title }}</span>
           </a>
@@ -138,7 +140,7 @@ function toHeading(id: string): void {
             @click.prevent="navigate(`/posts/${near.next.slug}`)"
           >
             <span class="post-nav-dir">
-              更早
+              {{ text.post.older }}
               <Icon name="arrow-right" :size="11" />
             </span>
             <span class="post-nav-title">{{ near.next.title }}</span>
@@ -149,9 +151,10 @@ function toHeading(id: string): void {
   </div>
 
   <div v-else class="list-page">
-    <h1>找不到这篇文章</h1>
+    <h1>{{ text.post.notFoundTitle }}</h1>
     <p class="list-lede">
-      链接可能已经失效。<a href="#/posts" @click.prevent="navigate('/posts')">看看全部文章</a>。
+      {{ text.post.notFoundLede }}
+      <a href="#/posts" @click.prevent="navigate('/posts')">{{ text.post.back }}</a>
     </p>
   </div>
 </template>

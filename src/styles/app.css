@@ -1292,6 +1292,19 @@ img {
   padding: clamp(44px, 7vw, 88px) var(--gutter) clamp(64px, 10vw, 120px);
 }
 
+.about-body {
+  margin-top: 34px;
+}
+
+.about-prose {
+  margin-top: 0;
+  max-width: 66ch;
+}
+
+.about-body + .section {
+  border-top: none;
+}
+
 .about-head {
   display: flex;
   align-items: center;

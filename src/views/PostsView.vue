@@ -4,7 +4,9 @@ import Icon from '@/components/Icon.vue'
 import PostList from '@/components/PostList.vue'
 import { allPosts, allTags, filterPosts, type Post } from '@/core/posts'
 import { route, setQuery } from '@/core/router'
+import { copy, fill } from '@/core/site'
 
+const text = copy()
 const tags = allTags()
 const total = allPosts().length
 
@@ -57,8 +59,8 @@ function reset(): void {
 
 <template>
   <div class="list-page">
-    <h1>文章</h1>
-    <p class="list-lede">共 {{ total }} 篇</p>
+    <h1>{{ text.posts.title }}</h1>
+    <p class="list-lede">{{ fill(text.posts.lede, { n: total }) }}</p>
 
     <div v-reveal class="filters">
       <label class="search">
@@ -66,15 +68,15 @@ function reset(): void {
         <input
           v-model="query"
           type="search"
-          placeholder="搜索标题、摘要或正文"
-          aria-label="搜索文章"
+          :placeholder="text.posts.searchPlaceholder"
+          :aria-label="text.actions.search"
         >
-        <button v-if="query" class="search-clear" type="button" aria-label="清空搜索" @click="query = ''">
+        <button v-if="query" class="search-clear" type="button" :aria-label="text.posts.searchClear" @click="query = ''">
           <Icon name="xmark" :size="12" />
         </button>
       </label>
 
-      <div class="tag-filter" role="group" aria-label="按标签筛选">
+      <div class="tag-filter" role="group" :aria-label="text.posts.filterLabel">
         <button
           v-for="item in tags"
           :key="item.tag"
@@ -91,9 +93,9 @@ function reset(): void {
     </div>
 
     <p class="filter-summary">
-      找到 {{ results.length }} 篇
+      {{ fill(text.posts.found, { n: results.length }) }}
       <button v-if="query || selected.length" class="link-btn" type="button" @click="reset">
-        清空筛选
+        {{ text.posts.clear }}
       </button>
     </p>
 
@@ -103,7 +105,7 @@ function reset(): void {
     </div>
 
     <p v-if="!results.length" class="empty">
-      没有同时包含这些标签的文章，减少一个试试。
+      {{ text.posts.empty }}
     </p>
   </div>
 </template>

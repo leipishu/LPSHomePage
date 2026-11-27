@@ -112,13 +112,24 @@ summary: 一句话摘要，会出现在列表里。
 
 ## 配置
 
-`public/config.json`，构建后仍可直接改：
+**界面上所有文案都在 `public/config.json` 里**，组件不写死任何文本。构建后也能直接改，不用重新打包。
 
 | 字段 | 作用 |
 |---|---|
-| `profile` | 名字、handle、头像、职位、首屏一句话、关于页正文（数组，一段一项）、GitHub 用户名、仓库地址 |
+| `profile` | 名字、handle、头像、职位、首屏一句话、首页用的短介绍、GitHub 用户名、仓库地址 |
+| `copy` | 全部界面文案：导航、按钮、各页标题与说明、空状态、右键菜单、搜索弹层、贡献图、页脚 |
 | `social` | 关于页与首页的链接列表 |
 | `skills` | 技能分组，每组 `{ group, items: [{ name, note }] }` |
+
+`copy` 里带 `{n}`、`{date}`、`{year}`、`{name}` 的地方是占位符，渲染时替换，比如：
+
+```json
+"allPosts": "全部 {n} 篇",
+"minutes": "约 {n} 分钟",
+"rights": "© {year} {name}"
+```
+
+**关于页正文是独立的 Markdown 文件**：`src/content/about.md`，支持标题、列表、粗体、链接、代码块，样式沿用文章正文。改介绍只动这个文件即可。
 
 ## 换 logo
 

@@ -5,13 +5,115 @@
     "avatar": "assets/avatar.jpg",
     "role": "独立开发者",
     "statement": "写 Java 和 Rust，也写前端。白天做 Minecraft 模组，晚上折腾工具链和界面。",
-    "bio": [
-      "我是雷劈树，独立开发者。主要精力放在 Minecraft 模组开发上：从游戏逻辑、渲染到配置系统，一个模组从零到发布通常由我一个人完成。",
-      "模组之外写 Rust 和 Python 的小工具，也做前端。喜欢把东西做得快一点、干净一点——不管是几十毫秒的启动时间，还是一个按钮的位置。"
-    ],
+    "shortBio": "我是雷劈树，独立开发者。主要精力放在 Minecraft 模组开发上：从游戏逻辑、渲染到配置系统，一个模组从零到发布通常由我一个人完成。",
     "github": "leipishu",
     "repo": "https://github.com/leipishu/LPSHomePage"
   },
+
+  "copy": {
+    "nav": {
+      "home": "首页",
+      "posts": "文章",
+      "about": "关于",
+      "aria": "主导航"
+    },
+
+    "actions": {
+      "readPosts": "读文章",
+      "github": "GitHub",
+      "source": "源码",
+      "allPosts": "全部 {n} 篇",
+      "more": "更多",
+      "backTop": "回到顶部",
+      "search": "搜索文章",
+      "searchTitle": "搜索（按 / 或 ⌘K）",
+      "themeDark": "切换到深色",
+      "themeLight": "切换到浅色"
+    },
+
+    "home": {
+      "skillsTitle": "技能",
+      "skillsNote": "日常在用的东西",
+      "postsTitle": "最近写的",
+      "postsEmpty": "还没有文章。",
+      "contribTitle": "代码记录",
+      "contribNote": "过去一年 {n} 次提交",
+      "contribNone": "过去一年 — 次提交",
+      "aboutTitle": "关于"
+    },
+
+    "posts": {
+      "title": "文章",
+      "lede": "共 {n} 篇",
+      "searchPlaceholder": "搜索标题、摘要或正文",
+      "searchClear": "清空搜索",
+      "filterLabel": "按标签筛选",
+      "found": "找到 {n} 篇",
+      "clear": "清空筛选",
+      "empty": "没有同时包含这些标签的文章，减少一个试试。"
+    },
+
+    "post": {
+      "back": "所有文章",
+      "reading": "阅读",
+      "tags": "标签",
+      "toc": "目录",
+      "minutes": "约 {n} 分钟",
+      "newer": "更新",
+      "older": "更早",
+      "notFoundTitle": "找不到这篇文章",
+      "notFoundLede": "链接可能已经失效。"
+    },
+
+    "about": {
+      "title": "关于",
+      "links": "在别处",
+      "contribTitle": "代码记录",
+      "contribNote": "{n} 篇文章"
+    },
+
+    "notFound": {
+      "code": "404",
+      "title": "这一页不在了",
+      "lede": "链接可能过期，或者地址打错了。",
+      "home": "回首页"
+    },
+
+    "search": {
+      "title": "搜索文章",
+      "placeholder": "搜索文章…",
+      "empty": "没有匹配的文章",
+      "select": "选择",
+      "open": "打开",
+      "close": "关闭"
+    },
+
+    "menu": {
+      "open": "在新标签页打开",
+      "copyLink": "复制链接地址",
+      "copyPage": "复制本页地址",
+      "top": "回到顶部",
+      "about": "关于我",
+      "repo": "查看源码"
+    },
+
+    "contrib": {
+      "label": "GitHub 贡献",
+      "summary": "过去一年在 GitHub 上有 {n} 次贡献",
+      "aria": "过去一年 GitHub 贡献 {n} 次",
+      "day": "{date} · {n} 次",
+      "failed": "贡献数据没取到，可以直接去",
+      "failedTail": "看。",
+      "publicOnly": "只统计公开仓库",
+      "less": "少",
+      "more": "多"
+    },
+
+    "footer": {
+      "rights": "© {year} {name}"
+    }
+  },
+
   "social": [
     {
       "id": "github",
@@ -29,6 +131,7 @@
       "url": "https://modrinth.com/user/leipishu"
     }
   ],
+
   "skills": [
     {
       "group": "语言",

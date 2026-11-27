@@ -6,9 +6,10 @@ import {
   monthLabels,
   toWeeks,
 } from '@/core/contributions'
-import { site } from '@/core/site'
+import { fill, site } from '@/core/site'
 
 const profile = site().profile
+const text = site().copy.contrib
 const weeks = computed(() => toWeeks(contributions.value?.days ?? []))
 const months = computed(() => monthLabels(weeks.value))
 const total = computed(() => contributions.value?.total ?? 0)
@@ -32,10 +33,8 @@ watch(
   <div class="cal">
     <div class="cal-head">
       <p class="cal-total">
-        <template v-if="weeks.length">
-          过去一年在 GitHub 上有 <strong>{{ total }}</strong> 次贡献
-        </template>
-        <template v-else>GitHub 贡献</template>
+        <template v-if="weeks.length">{{ fill(text.summary, { n: total }) }}</template>
+        <template v-else>{{ text.label }}</template>
       </p>
       <a
         class="more"
@@ -64,7 +63,7 @@ watch(
           </span>
         </div>
 
-        <div class="cal-grid" role="img" :aria-label="`过去一年 GitHub 贡献 ${total} 次`">
+        <div class="cal-grid" role="img" :aria-label="fill(text.aria, { n: total })">
           <template v-for="(week, wi) in weeks" :key="wi">
             <span
               v-for="(day, di) in week.days"
@@ -72,7 +71,7 @@ watch(
               class="cal-cell"
               :class="{ 'is-empty': !day }"
               :data-level="day?.level ?? 0"
-              :title="day ? `${day.date} · ${day.count} 次` : ''"
+              :title="day ? fill(text.day, { date: day.date, n: day.count }) : ''"
             />
           </template>
         </div>
@@ -80,21 +79,21 @@ watch(
     </div>
 
     <p v-else-if="failed" class="cal-fallback">
-      贡献数据没取到，可以直接去
-      <a :href="`https://github.com/${profile.github}`" target="_blank" rel="noopener noreferrer">GitHub</a>
-      看。
+      {{ text.failed }}
+      <a :href="`https://github.com/${profile.github}`" target="_blank" rel="noopener noreferrer">{{ profile.github }}</a>
+      {{ text.failedTail }}
     </p>
 
     <div class="cal-foot">
-      <span>只统计公开仓库</span>
+      <span>{{ text.publicOnly }}</span>
       <span class="cal-legend">
-        少
+        {{ text.less }}
         <span class="cal-cell" data-level="0" />
         <span class="cal-cell" data-level="1" />
         <span class="cal-cell" data-level="2" />
         <span class="cal-cell" data-level="3" />
         <span class="cal-cell" data-level="4" />
-        多
+        {{ text.more }}
       </span>
     </div>
   </div>

@@ -13,7 +13,7 @@ import PostView from './views/PostView.vue'
 import { loadContributions } from './core/contributions'
 import { findPost } from './core/posts'
 import { initRouter, route } from './core/router'
-import { loadSite, siteState } from './core/site'
+import { copy, loadSite, siteState } from './core/site'
 import { initTheme } from './core/theme'
 
 const ready = ref(false)
@@ -46,13 +46,13 @@ watch(
 
     if (name === 'post' && route.value.slug) {
       const post = findPost(route.value.slug)
-      document.title = post ? `${post.title} — ${base}` : `找不到这篇文章 — ${base}`
+      document.title = post ? `${post.title} — ${base}` : `${copy().post.notFoundTitle} — ${base}`
     } else if (name === 'posts') {
-      document.title = `文章 — ${base}`
+      document.title = `${copy().posts.title} — ${base}`
     } else if (name === 'about') {
-      document.title = `关于 — ${base}`
+      document.title = `${copy().about.title} — ${base}`
     } else if (name === 'notfound') {
-      document.title = `找不到页面 — ${base}`
+      document.title = `${copy().notFound.title} — ${base}`
     } else {
       document.title = `${base} — ${data.profile.handle}`
     }
