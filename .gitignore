@@ -10,8 +10,8 @@ npm-debug.log*
 pnpm-debug.log*
 yarn-error.log*
 
-# 构建期由 scripts/gen-git.mjs 生成
-public/git-log.json
+# 构建期由 scripts/gen-contributions.mjs 生成
+public/contributions.json
 
 # 本地工作区数据
 .workbuddy-ai/

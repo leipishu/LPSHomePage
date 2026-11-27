@@ -1,17 +1,30 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="github">
+<html lang="zh-CN" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark light">
-    <title>leipishu</title>
+    <meta name="description" content="雷劈树的个人博客：Minecraft mod、前端工具与长期折腾的笔记。">
+    <meta name="theme-color" content="#0c0c0b">
+    <title>雷劈树</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <style>
+        html { background: #0c0c0b; }
+        html[data-theme='light'] { background: #faf9f6; }
+    </style>
     <script>
-        /* 首屏前应用上次选择的主题，避免白/黑闪一下 */
-        try {
-            var saved = localStorage.getItem('leipishu-theme');
-            if (saved) document.documentElement.dataset.theme = saved;
-        } catch (e) { /* 隐私模式下 localStorage 会抛错 */ }
+        (function () {
+            try {
+                var saved = localStorage.getItem('leipishu-theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.dataset.theme = saved;
+                    return;
+                }
+                if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+                    document.documentElement.dataset.theme = 'light';
+                }
+            } catch (e) { /* 隐私模式 */ }
+        })();
     </script>
 </head>
 <body>

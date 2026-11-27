@@ -1,18 +1,19 @@
 {
-  "name": "leipishu-terminal",
+  "name": "leipishu-blog",
   "private": true,
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "scripts": {
-    "gen:git": "node scripts/gen-git.mjs",
-    "predev": "npm run gen:git",
+    "gen:contrib": "node scripts/gen-contributions.mjs",
+    "predev": "npm run gen:contrib",
     "dev": "vite",
-    "prebuild": "npm run gen:git",
+    "prebuild": "npm run gen:contrib",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "marked": "^15.0.12",
     "vue": "^3.5.13"
   },
   "devDependencies": {
