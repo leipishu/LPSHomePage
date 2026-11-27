@@ -24,7 +24,7 @@
 - **文章侧栏** —— 阅读时长、标签、自动生成的目录（h2 / h3 加锚点），桌面端吸顶、窄屏移到标题下方
 - **阅读体验** —— 顶部阅读进度条、上下篇导航、回到顶部
 - **技能表** —— 按「语言 / 前端 / 游戏」分组的规格表式排版，内容在 `config.json`
-- **GitHub 贡献图** —— 构建期抓一次数据落到 `public/contributions.json`，前端只读本地文件
+- **GitHub 贡献图** —— 运行时向接口拉最新数据，localStorage 缓存 10 分钟；接口不可用时退回构建期快照，两者都没有才显示提示
 - **两套配色** —— 深色 / 浅色，跟随系统，选择存 `localStorage`
 - **浮岛顶栏** —— 滚动后收成一枚胶囊，圆角与按钮一致
 - **页面转场与揭示** —— 路由切换淡入上移；文章行、侧栏、正文、年份分组进入视口时依次浮现
@@ -91,7 +91,16 @@ npm run build      # 类型检查 + 打包到 dist/
 npm run preview    # 预览构建结果
 ```
 
-`dev` 和 `build` 之前会自动跑 `scripts/gen-contributions.mjs`，抓一次 GitHub 贡献数据写进 `public/contributions.json`。没网或接口挂了会写空表，页面退化成一句提示，不影响构建。
+`dev` 和 `build` 之前会自动跑 `scripts/gen-contributions.mjs`，抓一份 GitHub 贡献数据写进 `public/contributions.json`。
+
+这份文件只是**兜底快照**——页面在浏览器里会直接向 `github-contributions-api.jogruber.de` 要最新数据（免密钥、开了 CORS），缓存 10 分钟，所以平时不用为了刷新贡献图重新构建。取数顺序是：
+
+1. localStorage 缓存（10 分钟内直接用）
+2. 实时接口
+3. 构建期快照 `contributions.json`
+4. 都没有 → 显示「贡献数据没取到」的提示
+
+没网或接口挂了会写空快照，不影响构建。
 
 ## 写一篇新文章
 

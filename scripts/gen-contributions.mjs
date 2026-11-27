@@ -2,8 +2,12 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 /**
- * 构建前抓一次 GitHub 贡献数据，落到 public/contributions.json。
- * 前端只读本地 JSON，避免浏览器直连第三方接口的 CORS 和限流问题。
+ * 构建前抓一份 GitHub 贡献数据，落到 public/contributions.json。
+ *
+ * 这只是**兜底快照**：页面在浏览器里会直接向接口要最新数据，
+ * 并把结果缓存到 localStorage。只有接口挂了或离线时才会读这份文件，
+ * 所以平时不用为了刷新贡献图重新构建。
+ *
  * 取不到就写空表，页面会退化成一句提示，不影响构建。
  */
 
