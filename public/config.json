@@ -4,8 +4,8 @@
     "handle": "leipishu",
     "avatar": "assets/avatar.jpg",
     "role": "独立开发者",
-    "statement": "写 Java 和 Rust，也写前端。白天做 Minecraft 模组，晚上折腾工具链和界面。",
-    "shortBio": "我是雷劈树，独立开发者。主要精力放在 Minecraft 模组开发上：从游戏逻辑、渲染到配置系统，一个模组从零到发布通常由我一个人完成。",
+    "statement": "独立开发者，开发Minecraft模组，维护个人博客。喜欢折腾各种技术，尤其是游戏相关的。参与开发Axolotl Launcher。",
+    "shortBio": "我是雷劈树，独立开发者。主要精力放在 Minecraft 模组开发上：近期正在开发一款沙盒PVP模组，敬请期待。同时也参与开发美西螈启动器(AXL)。除此之外，我也在维护这个个人博客，记录一些技术和生活相关的内容。",
     "github": "leipishu",
     "repo": "https://github.com/leipishu/LPSHomePage"
   },
