@@ -1,171 +1,81 @@
 {
   "profile": {
-    "pageTitle": "leipishu",
-    "favicon": "favicon.ico",
-    "username": "LEIPISHU",
-    "signature": "@Override",
-    "avatar": "assets/leipishu.jpg",
-    "windowTitle": "leipishu@localhost: ~ — bash — {cols}×{rows}",
-    "promptUser": "leipishu@localhost",
-    "promptPath": "~",
-    "repoUrl": "https://github.com/leipishu/LPSHomePage"
+    "name": "雷劈树",
+    "handle": "leipishu",
+    "avatar": "assets/avatar.jpg",
+    "role": "独立开发者",
+    "statement": "写 Java 和 Rust，也写前端。白天做 Minecraft 模组，晚上折腾工具链和界面。",
+    "bio": [
+      "我是雷劈树，独立开发者。主要精力放在 Minecraft 模组开发上：从游戏逻辑、渲染到配置系统，一个模组从零到发布通常由我一个人完成。",
+      "模组之外写 Rust 和 Python 的小工具，也做前端。喜欢把东西做得快一点、干净一点——不管是几十毫秒的启动时间，还是一个按钮的位置。"
+    ],
+    "github": "leipishu",
+    "repo": "https://github.com/leipishu/LPSHomePage"
   },
   "social": [
-    { "id": "github", "label": "GitHub", "url": "https://github.com/leipishu" },
-    { "id": "bilibili", "label": "Bilibili", "url": "https://space.bilibili.com/480887323" },
-    { "id": "mail", "label": "Email", "url": "mailto:hi@example.com" },
-    { "id": "rss", "label": "RSS", "url": "#" }
-  ],
-  "banner": [
-    "██╗     ███████╗██╗██████╗ ██╗███████╗██╗  ██╗██╗   ██╗",
-    "██║     ██╔════╝██║██╔══██╗██║██╔════╝██║  ██║██║   ██║",
-    "██║     █████╗  ██║██████╔╝██║███████╗███████║██║   ██║",
-    "██║     ██╔══╝  ██║██╔═══╝ ██║╚════██║██╔══██║██║   ██║",
-    "███████╗███████╗██║██║     ██║███████║██║  ██║╚██████╔╝",
-    "╚══════╝╚══════╝╚═╝╚═╝     ╚═╝╚══════╝╚═╝  ╚═╝ ╚═════╝ "
-  ],
-  "snake": {
-    "enabled": true,
-    "opacity": 0.55,
-    "speed": 130,
-    "maxLength": 60,
-    "player": {
-      "speed": 95
+    {
+      "id": "github",
+      "label": "GitHub",
+      "url": "https://github.com/leipishu"
+    },
+    {
+      "id": "bilibili",
+      "label": "Bilibili",
+      "url": "https://space.bilibili.com/480887323"
+    },
+    {
+      "id": "modrinth",
+      "label": "Modrinth",
+      "url": "https://modrinth.com/user/leipishu"
     }
-  },
-  "links": [
-    { "name": "github", "url": "https://github.com/leipishu", "desc": "repositories" },
-    { "name": "bilibili", "url": "https://space.bilibili.com/480887323", "desc": "videos" },
-    { "name": "mcserver", "url": "https://server.leipishu.com", "desc": "minecraft server" },
-    { "name": "modrinth", "url": "https://modrinth.com/user/leipishu", "desc": "modrinth profile" },
-    { "name": "curseforge", "url": "https://www.curseforge.com/members/leipishu/projects", "desc": "curseforge profile" },
-    { "name": "mcmod", "url": "https://www.mcmod.cn/author/42812.html", "desc": "mcmod profile" }
   ],
-  "themes": [
-    { "id": "github", "name": "GitHub", "swatch": "linear-gradient(135deg,#7ee787,#58a6ff)" },
-    { "id": "dracula", "name": "Dracula", "swatch": "linear-gradient(135deg,#bd93f9,#50fa7b)" },
-    { "id": "nord", "name": "Nord", "swatch": "linear-gradient(135deg,#88c0d0,#a3be8c)" },
-    { "id": "gruvbox", "name": "Gruvbox", "swatch": "linear-gradient(135deg,#b8bb26,#83a598)" },
-    { "id": "matrix", "name": "Matrix", "swatch": "linear-gradient(135deg,#00ff6a,#00a844)" },
-    { "id": "cyberpunk", "name": "Cyberpunk", "swatch": "linear-gradient(135deg,#ff2e97,#00e5ff)" },
-    { "id": "tokyo", "name": "Tokyo", "swatch": "linear-gradient(135deg,#7aa2f7,#9ece6a)" },
-    { "id": "solarized", "name": "Solarized", "swatch": "linear-gradient(135deg,#268bd2,#859900)" }
-  ],
-  "defaultTheme": "github",
-  "storageKey": "leipishu-theme",
-  "features": {
-    "cursorGlow": true,
-    "themedCursor": true,
-    "contextMenu": true,
-    "windowDrag": true
-  },
-  "statusBar": {
-    "branch": "master",
-    "encoding": "UTF-8",
-    "eol": "LF",
-    "shell": "bash"
-  },
-  "footer": {
-    "license": "MIT License",
-    "copyright": "© 2026 LEIPISHU",
-    "linkText": "View License ↗",
-    "linkUrl": "https://opensource.org/licenses/MIT"
-  },
-  "intro": {
-    "enabled": true,
-    "startDelay": 500,
-    "lineDelay": [100, 170],
-    "commandDelay": [340, 520],
-    "lines": [
-      { "type": "output", "text": "Last login: Fri Oct 09 2026 on ttys001" },
-      { "type": "blank" },
-      { "type": "command", "text": "whoami" },
-      { "type": "placeholder", "placeholder": "username", "cls": "brand" },
-      { "type": "blank" },
-      { "type": "command", "text": "cat ~/.signature" },
-      { "type": "placeholder", "placeholder": "signature", "cls": "sign" },
-      { "type": "blank" },
-      { "type": "command", "text": "ls ~/links" },
-      { "type": "output", "text": "total {linksCount}" },
-      { "type": "links" },
-      { "type": "blank" },
-      { "type": "output", "text": "Type help for commands, or theme for color schemes." },
-      { "type": "blank" }
-    ]
-  },
-  "text": {
-    "helpHeader": "Available commands:",
-    "shortcutsLine": "Shortcuts: ↑/↓ history · Tab complete · Ctrl+L clear · Ctrl+C cancel",
-    "commandNotFound": "command not found: {cmd}",
-    "typeHelpHint": "Type help to see available commands.",
-    "themeNotFound": "theme not found: {id}",
-    "themeSwitched": "Theme switched to {id}",
-    "themeUsage": "Usage: theme <name|next|list>",
-    "themeListHeader": "Available themes:",
-    "welcomeLine1": "Last login: Fri Oct 09 2026 on ttys001",
-    "welcomeLine2": "Type help to list available commands.",
-    "welcomeLine3": "Type theme to list all color themes.",
-    "sudoPrompt": "[sudo] password for leipishu:",
-    "sudoFail": "Sorry, user leipishu is not in the sudoers file. This incident will be reported.",
-    "exitMsg": "Connection to localhost closed.",
-    "licenseLine1": "MIT License — © 2026 {username}",
-    "licenseLine2": "Permission is hereby granted, free of charge, to any person obtaining",
-    "licenseLine3": "a copy of this software to deal in the Software without restriction.",
-    "licenseLine4": "Full text: https://opensource.org/licenses/MIT",
-    "gameStarting": "Entering game mode...",
-    "gameHelp": "WASD / arrows to move · SPACE pause · ESC exit · R restart"
-  },
-  "aliases": {
-    "?": "help",
-    "h": "help",
-    "ll": "ls -l",
-    "la": "ls -la",
-    "sig": "signature",
-    "cls": "clear",
-    "hist": "history",
-    "neo": "matrix",
-    "w": "weather",
-    "info": "neofetch",
-    "play": "game",
-    "snake": "game"
-  },
-  "about": {
-    "lines": [
-      "A terminal-shaped personal homepage.",
-      "Vue 3 + TypeScript, bundled by Vite. 8 palettes, one config file.",
-      "Source: github.com/leipishu/LPSHomePage"
-    ]
-  },
-  "contact": [
-    { "label": "bilibili", "value": "https://space.bilibili.com/480887323" },
-    { "label": "github", "value": "github.com/leipishu" }
-  ],
-  "neofetch": {
-    "os": "LEIPISHU OS 1.0",
-    "host": "home.leipishu.com",
-    "kernel": "6.8.0-term",
-    "shell": "/bin/bash",
-    "terminal": "leipishu-term"
-  },
-  "git": {
-    "branch": "master",
-    "remote": "https://github.com/leipishu/LPSHomePage.git",
-    "commits": [
-      { "hash": "5e7f492", "msg": "source link" },
-      { "hash": "05e5ce3", "msg": "terminal window size change" },
-      { "hash": "b31424d", "msg": "mobile compatibility" },
-      { "hash": "be5abfa", "msg": "README" },
-      { "hash": "a92f40a", "msg": "features switch in config.json" },
-      { "hash": "e9d3348", "msg": "cursor and chosen text" },
-      { "hash": "d9c572c", "msg": "right click menu" },
-      { "hash": "ce4dc2e", "msg": "cursor glow and right click ban" },
-      { "hash": "6218ea5", "msg": "more commands and dragable window" },
-      { "hash": "be7cb3f", "msg": "ui enhancement" },
-      { "hash": "1e4be25", "msg": "loading animation" },
-      { "hash": "5370d20", "msg": "favicon" },
-      { "hash": "db413d4", "msg": "LICENSE and README" },
-      { "hash": "0d2dae7", "msg": "Status Bar" },
-      { "hash": "4553b43", "msg": "First Commit" }
-    ]
-  }
+  "skills": [
+    {
+      "group": "语言",
+      "items": [
+        {
+          "name": "Java",
+          "note": "模组开发主力，JVM 调优与字节码"
+        },
+        {
+          "name": "Rust",
+          "note": "命令行工具、需要性能的部分"
+        },
+        {
+          "name": "Python",
+          "note": "脚本、数据处理、自动化"
+        },
+        {
+          "name": "TypeScript",
+          "note": "类型设计、工具链"
+        }
+      ]
+    },
+    {
+      "group": "前端",
+      "items": [
+        {
+          "name": "Vue",
+          "note": "组合式 API、组件与状态设计"
+        },
+        {
+          "name": "Vite",
+          "note": "构建配置、插件、开发体验"
+        },
+        {
+          "name": "前端工程",
+          "note": "性能、无障碍、响应式版式"
+        }
+      ]
+    },
+    {
+      "group": "游戏",
+      "items": [
+        {
+          "name": "Minecraft 模组",
+          "note": "NeoForge / Fabric，mixin 与自定义渲染"
+        }
+      ]
+    }
+  ]
 }
