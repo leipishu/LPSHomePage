@@ -62,7 +62,9 @@
       "newer": "更新",
       "older": "更早",
       "notFoundTitle": "找不到这篇文章",
-      "notFoundLede": "链接可能已经失效。"
+      "notFoundLede": "链接可能已经失效。",
+      "copyCode": "复制代码",
+      "copied": "已复制"
     },
 
     "about": {

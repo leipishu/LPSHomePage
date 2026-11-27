@@ -72,6 +72,8 @@ export interface CopyConfig {
     older: string
     notFoundTitle: string
     notFoundLede: string
+    copyCode: string
+    copied: string
   }
   about: {
     title: string

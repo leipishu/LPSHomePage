@@ -1,4 +1,4 @@
-import { marked } from 'marked'
+import { renderMarkdown } from './markdown'
 
 /**
  * 关于页正文来自 src/content/about.md。
@@ -13,5 +13,5 @@ const modules = import.meta.glob('../content/about.md', {
 export function aboutHtml(): string {
   const raw = Object.values(modules)[0]
   if (!raw) return ''
-  return marked.parse(raw) as string
+  return renderMarkdown(raw)
 }

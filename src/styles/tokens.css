@@ -44,6 +44,16 @@ html[data-theme='dark'] {
   --code-bg: #0d0d0d;
   --code-line: rgba(255, 255, 255, 0.09);
 
+  /* 代码高亮 */
+  --syn-comment: #6f7683;
+  --syn-keyword: #ff9e64;
+  --syn-string: #9ece6a;
+  --syn-number: #e0af68;
+  --syn-title: #7dcfff;
+  --syn-attr: #bb9af7;
+  --syn-type: #2ac3de;
+  --syn-meta: #f7768e;
+
   --cal-0: #1a1a17;
   --cal-1: #4a3a00;
   --cal-2: #8a6a00;
@@ -70,8 +80,18 @@ html[data-theme='light'] {
   --accent: #9a6400;
   --accent-ink: #ffffff;
 
-  --code-bg: #f5f5f7;
+  --code-bg: #f1f2f4;
   --code-line: rgba(0, 0, 0, 0.1);
+
+  /* 代码高亮 */
+  --syn-comment: #8a8a8f;
+  --syn-keyword: #b15c00;
+  --syn-string: #2f7d32;
+  --syn-number: #8a5a00;
+  --syn-title: #1f5fbf;
+  --syn-attr: #7a3fa8;
+  --syn-type: #0b7285;
+  --syn-meta: #b3261e;
 
   --cal-0: #ecebe6;
   --cal-1: #f5e6b4;

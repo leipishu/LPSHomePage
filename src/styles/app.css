@@ -1250,6 +1250,97 @@ img {
   color: var(--fg-2);
 }
 
+/* ── 代码块 ────────────────────────────────────────────── */
+
+.prose .code-block {
+  margin: 24px 0;
+  border: 1px solid var(--code-line);
+  border-radius: 12px;
+  background: var(--code-bg);
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+.prose .code-block:hover {
+  border-color: var(--line-2);
+}
+
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 34px;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid var(--code-line);
+  background: color-mix(in srgb, var(--fg) 4%, var(--code-bg));
+}
+
+.code-lang {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  user-select: none;
+}
+
+.code-copy {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--fg-2);
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.code-copy:hover {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.code-copy .code-icon {
+  display: block;
+  grid-area: 1 / 1;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+/* 两个图标叠在一起，按状态切换 */
+.code-copy .code-icon + .code-icon {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.code-copy[data-state='done'] {
+  color: var(--accent);
+}
+
+.code-copy[data-state='done'] .code-icon {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.code-copy[data-state='done'] .code-icon + .code-icon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.prose .code-pre {
+  margin: 0;
+  padding: 16px 18px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.prose .code-pre code {
+  display: block;
+  min-width: fit-content;
+  color: var(--fg-2);
+}
+
 .prose hr {
   height: 1px;
   margin-block: 2.4em;
@@ -1945,4 +2036,72 @@ html[data-theme='light'] .dlg-scrim {
   .nav-brand:hover .nav-avatar {
     transform: none;
   }
+}
+
+/* ── 代码高亮 ──────────────────────────────────────────── */
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag {
+  color: var(--syn-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: var(--syn-string);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet {
+  color: var(--syn-number);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-name,
+.hljs-selector-id {
+  color: var(--syn-title);
+  font-weight: 500;
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-attr,
+.hljs-selector-class {
+  color: var(--syn-attr);
+}
+
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-title.class_ {
+  color: var(--syn-type);
+}
+
+.hljs-meta,
+.hljs-tag {
+  color: var(--syn-meta);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+.hljs-deletion {
+  color: #ff6b6b;
 }

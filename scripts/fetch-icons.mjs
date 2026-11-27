@@ -22,6 +22,7 @@ const SOLID = [
   'arrow-up',
   'arrow-up-right-from-square',
   'copy',
+  'check',
   'code',
   'user',
   'house',

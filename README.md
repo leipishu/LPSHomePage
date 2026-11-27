@@ -19,6 +19,7 @@
 
 - **标识动效** —— 位图 logo 矢量化成两层（暖色 / 实心墨色）。三段动画轮播：点阵逐格亮起拼成形状、描边书写、印章落版；每段落定后暖色层压上，静止时保持完整状态
 - **Markdown 博客** —— `src/content/posts/*.md`，自写 frontmatter 解析，`marked` 渲染
+- **代码高亮** —— 构建期用 `highlight.js` 上色，支持 ts/js/css/html/java/groovy/bash/json；每块带语言标签和复制按钮
 - **搜索** —— 顶栏入口，按 `/` 或 `⌘K` 唤起弹层；标题、摘要、正文全文匹配，方向键 + 回车打开
 - **标签筛选** —— 可同时选多个（交集），再点一次取消；状态写进 URL，可分享
 - **文章侧栏** —— 阅读时长、标签、自动生成的目录（h2 / h3 加锚点），桌面端吸顶、窄屏移到标题下方
@@ -44,8 +45,9 @@
 | 语言 | TypeScript（strict，`vue-tsc` 全量检查） |
 | 构建 | Vite 6 |
 | Markdown | `marked` |
+| 代码高亮 | `highlight.js`（只注册用到的语言） |
 | 样式 | 原生 CSS + CSS 变量，无预处理器 |
-| 运行时依赖 | `vue`、`marked` |
+| 运行时依赖 | `vue`、`marked`、`highlight.js` |
 
 ## 目录
 
@@ -56,7 +58,10 @@ src/
 ├── content/posts/*.md      ★ 文章
 ├── core/
 │   ├── site.ts             config.json 读取与类型
-│   ├── posts.ts            glob + frontmatter + marked + 目录 + 搜索
+│   ├── posts.ts            glob + frontmatter + 目录 + 搜索
+│   ├── markdown.ts         统一渲染（代码块包装 + 高亮）
+│   ├── highlight.ts        highlight.js 语言注册与别名
+│   ├── code-copy.ts        代码块复制按钮
 │   ├── router.ts           hash 路由（含查询参数）
 │   ├── theme.ts            深/浅切换与持久化
 │   ├── contributions.ts    贡献数据与按周分组

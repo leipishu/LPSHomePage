@@ -1,4 +1,4 @@
-import { marked } from 'marked'
+import { renderMarkdown } from './markdown'
 
 export interface TocItem {
   id: string
@@ -87,13 +87,11 @@ const modules = import.meta.glob('../content/posts/*.md', {
   eager: true,
 }) as Record<string, string>
 
-marked.setOptions({ gfm: true, breaks: false })
-
 const posts: Post[] = Object.entries(modules)
   .map(([path, raw]) => {
     const slug = path.split('/').pop()?.replace(/\.md$/, '') ?? ''
     const { data, body } = splitFrontmatter(raw)
-    const { html, toc } = withAnchors(marked.parse(body) as string)
+    const { html, toc } = withAnchors(renderMarkdown(body))
     return {
       slug,
       title: String(data.title ?? slug),

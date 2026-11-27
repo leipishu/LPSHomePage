@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import BackToTop from './components/BackToTop.vue'
 import ContextMenu from './components/ContextMenu.vue'
 import SearchDialog from './components/SearchDialog.vue'
@@ -10,6 +10,7 @@ import HomeView from './views/HomeView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 import PostsView from './views/PostsView.vue'
 import PostView from './views/PostView.vue'
+import { installCodeCopy, labelCodeButtons } from './core/code-copy'
 import { loadContributions } from './core/contributions'
 import { findPost } from './core/posts'
 import { initRouter, route } from './core/router'
@@ -56,11 +57,15 @@ watch(
     } else {
       document.title = `${base} — ${data.profile.handle}`
     }
+
+    // 代码块的复制按钮是 v-html 生成的，渲染完再补上无障碍标签
+    void nextTick().then(() => labelCodeButtons())
   },
   { immediate: true, deep: false },
 )
 
 onMounted(async () => {
+  installCodeCopy()
   initTheme()
   initRouter()
 
