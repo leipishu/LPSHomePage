@@ -106,7 +106,11 @@ const posts: Post[] = Object.entries(modules)
       minutes: readingMinutes(body),
     }
   })
-  .sort((a, b) => (a.date < b.date ? 1 : -1))
+  .sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1
+    // 同一天发布的按 slug 排，保证顺序稳定
+    return a.slug.localeCompare(b.slug)
+  })
 
 export function allPosts(): Post[] {
   return posts
