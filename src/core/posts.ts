@@ -135,10 +135,11 @@ export function neighbors(slug: string): { prev?: Post; next?: Post } {
   return { prev: posts[i - 1], next: posts[i + 1] }
 }
 
+/** 多标签是并集：命中任意一个就算，不是要求同时包含 */
 export function filterPosts(query: string, tags: string[] = []): Post[] {
   const q = query.trim().toLowerCase()
   return posts.filter((post) => {
-    if (tags.length && !tags.every((tag) => post.tags.includes(tag))) return false
+    if (tags.length && !tags.some((tag) => post.tags.includes(tag))) return false
     if (!q) return true
     const haystack = `${post.title} ${post.summary} ${post.tags.join(' ')} ${post.plain}`.toLowerCase()
     return haystack.includes(q)
