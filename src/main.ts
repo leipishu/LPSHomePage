@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import './styles/themes.css'
+import { vReveal } from './core/reveal'
+import './styles/tokens.css'
 import './styles/app.css'
 
-createApp(App).mount('#app')
+createApp(App).directive('reveal', vReveal).mount('#app')

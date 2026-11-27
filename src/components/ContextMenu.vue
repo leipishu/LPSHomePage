@@ -1,249 +1,180 @@
 <script setup lang="ts">
-import { inject, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { execute } from '@/core/commands'
-import { exitPlayer, snakeState, startPlayer } from '@/core/snake'
-import { cycleTheme } from '@/composables/useTheme'
-import {
-  activateCurrent,
-  closeMenu,
-  moveActive,
-  openMenu,
-  setActive,
-  useMenuState,
-  type MenuEntry,
-} from '@/composables/useContextMenu'
-import { windowKey } from '@/composables/windowKey'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import Icon from '@/components/Icon.vue'
+import type { IconName } from './icons'
+import { navigate } from '@/core/router'
+import { site } from '@/core/site'
+import { currentTheme, toggleTheme } from '@/core/theme'
 
-const state = useMenuState()
-const win = inject(windowKey)!
-
-const menuEl = ref<HTMLDivElement | null>(null)
-const pos = ref({ x: 0, y: 0 })
-
-/* ─────────── 动作 ─────────── */
-
-function copy(text: string): void {
-  if (!text) return
-  navigator.clipboard?.writeText(text).catch(() => {
-    /* 没权限就算了 */
-  })
+interface MenuItem {
+  id: string
+  label: string
+  icon?: IconName
+  run?: () => void
+  sep?: boolean
 }
 
-async function paste(): Promise<void> {
+const profile = site().profile
+
+const open = ref(false)
+const left = ref(0)
+const top = ref(0)
+const items = ref<MenuItem[]>([])
+const root = ref<HTMLElement | null>(null)
+
+let anchorUrl = ''
+
+async function copy(text: string): Promise<void> {
   try {
-    const text = await navigator.clipboard.readText()
-    const input = document.querySelector<HTMLInputElement>('.input-line input')
-    if (!input || !text) return
-    input.value += text
-    input.dispatchEvent(new Event('input'))
-    input.focus()
+    await navigator.clipboard.writeText(text)
   } catch {
-    /* 用户拒绝授权 */
+    /* 没有剪贴板权限就安静失败 */
   }
 }
 
-function selectAll(inTerminal: boolean): void {
-  const el = inTerminal ? document.querySelector('.screen') : document.body
-  if (!el) return
-  const range = document.createRange()
-  range.selectNodeContents(el)
-  const selection = window.getSelection()
-  selection?.removeAllRanges()
-  selection?.addRange(range)
+function close(): void {
+  open.value = false
 }
 
-/* ─────────── 菜单内容 ─────────── */
+function build(url: string | null): MenuItem[] {
+  const list: MenuItem[] = []
 
-function buildMenu(target: EventTarget | null): MenuEntry[] {
-  if (snakeState.mode !== 'ai') {
-    return [{ kind: 'item', icon: '■', label: 'Exit Game', shortcut: 'Esc', action: () => exitPlayer() }]
-  }
-
-  const selection = window.getSelection()?.toString() ?? ''
-  const element = target instanceof Element ? target : null
-  const linkEl = element?.closest('a')
-  const inTerminal = Boolean(element?.closest('.screen'))
-  const entries: MenuEntry[] = []
-
-  if (linkEl instanceof HTMLAnchorElement) {
-    const href = linkEl.href
-    entries.push({ kind: 'header', text: href.length > 52 ? `${href.slice(0, 49)}...` : href })
-    entries.push({
-      kind: 'item',
-      icon: '↗',
-      label: 'Open Link',
-      action: () => window.open(href, '_blank', 'noopener'),
+  if (url) {
+    list.push({
+      id: 'open',
+      label: '在新标签页打开',
+      icon: 'arrow-up-right-from-square',
+      run: () => window.open(url, '_blank', 'noopener'),
     })
-    entries.push({ kind: 'item', icon: '⎘', label: 'Copy Link Address', action: () => copy(href) })
-    entries.push({ kind: 'sep' })
+    list.push({
+      id: 'copy-link',
+      label: '复制链接地址',
+      icon: 'copy',
+      run: () => void copy(url),
+    })
   }
 
-  entries.push({
-    kind: 'item',
-    icon: '⧉',
-    label: 'Copy',
-    shortcut: 'Ctrl+C',
-    disabled: selection.length === 0,
-    action: () => copy(selection),
+  list.push({
+    id: 'copy-page',
+    label: '复制本页地址',
+    icon: 'copy',
+    run: () => void copy(location.href),
   })
-  entries.push({ kind: 'item', icon: '⎘', label: 'Paste', shortcut: 'Ctrl+V', action: paste })
-  entries.push({
-    kind: 'item',
-    icon: '▤',
-    label: 'Select All',
-    shortcut: 'Ctrl+A',
-    action: () => selectAll(inTerminal),
-  })
-  entries.push({ kind: 'sep' })
-
-  entries.push({ kind: 'item', icon: '◐', label: 'Cycle Theme', action: () => cycleTheme() })
-  entries.push({
-    kind: 'item',
-    icon: '⌄',
-    label: win.minimized.value ? 'Restore Terminal' : 'Minimize Terminal',
-    action: () => win.toggleMinimize(),
+  list.push({
+    id: 'top',
+    label: '回到顶部',
+    icon: 'arrow-up',
+    run: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
   })
 
-  if (inTerminal) {
-    entries.push({ kind: 'sep' })
-    entries.push({ kind: 'item', icon: '▶', label: 'Play Snake', action: () => startPlayer() })
-    entries.push({ kind: 'item', icon: '✕', label: 'Clear Screen', action: () => void execute('clear') })
-  }
+  list.push({ id: 'sep-1', label: '', sep: true })
 
-  entries.push({ kind: 'sep' })
-  entries.push({ kind: 'item', icon: '?', label: 'About', action: () => void execute('about') })
-  entries.push({ kind: 'item', icon: '⏻', label: 'Close Menu', shortcut: 'Esc', action: closeMenu })
+  list.push({
+    id: 'theme',
+    label: currentTheme.value === 'dark' ? '切换到浅色' : '切换到深色',
+    icon: currentTheme.value === 'dark' ? 'sun' : 'moon',
+    run: () => toggleTheme(),
+  })
+  list.push({ id: 'about', label: '关于我', icon: 'user', run: () => navigate('/about') })
 
-  return entries
+  list.push({ id: 'sep-2', label: '', sep: true })
+
+  list.push({
+    id: 'repo',
+    label: '查看源码',
+    icon: 'code',
+    run: () => window.open(profile.repo, '_blank', 'noopener'),
+  })
+
+  return list
 }
 
-function run(entry: MenuEntry, e: MouseEvent): void {
-  e.preventDefault()
-  e.stopPropagation()
-  if (entry.disabled) return
-  closeMenu()
-  entry.action?.()
-}
+async function onContextMenu(e: MouseEvent): Promise<void> {
+  const target = e.target as HTMLElement | null
+  if (!target) return
 
-/* ─────────── 定位 ─────────── */
-
-watch(
-  () => state.visible,
-  async (visible) => {
-    if (!visible) return
-    pos.value = { x: state.x, y: state.y }
-    await nextTick()
-
-    const menu = menuEl.value
-    if (!menu) return
-
-    // offsetWidth/Height 不受 transform 缩放影响
-    const width = menu.offsetWidth
-    const height = menu.offsetHeight
-    const gap = 8
-
-    let x = state.x
-    let y = state.y
-    if (x + width + gap > window.innerWidth) x = state.x - width
-    if (x < gap) x = gap
-    if (y + height + gap > window.innerHeight) y = state.y - height
-    if (y < gap) y = gap
-
-    pos.value = { x, y }
-  },
-)
-
-/* ─────────── 事件 ─────────── */
-
-function onContextMenu(e: MouseEvent): void {
+  // 输入框、可编辑区域、按住 Shift 时保留浏览器原生菜单
   if (e.shiftKey) return
+  if (target.closest('input, textarea, [contenteditable="true"]')) return
+
   e.preventDefault()
-  openMenu(e.clientX, e.clientY, buildMenu(e.target))
-}
 
-function onPointerDown(e: MouseEvent): void {
-  if (!state.visible) return
-  if (e.target instanceof Node && menuEl.value?.contains(e.target)) return
-  closeMenu()
-}
+  const link = target.closest('a[href]') as HTMLAnchorElement | null
+  anchorUrl = link?.href ?? ''
+  items.value = build(link && !link.href.startsWith('javascript:') ? anchorUrl : null)
 
-function onKeyDown(e: KeyboardEvent): void {
-  if (!state.visible) return
+  left.value = e.clientX
+  top.value = e.clientY
+  open.value = true
 
-  switch (e.key) {
-    case 'Escape':
-      e.preventDefault()
-      e.stopPropagation()
-      closeMenu()
-      return
-    case 'ArrowDown':
-      e.preventDefault()
-      moveActive(1)
-      return
-    case 'ArrowUp':
-      e.preventDefault()
-      moveActive(-1)
-      return
-    case 'Enter':
-      e.preventDefault()
-      activateCurrent()
-      return
-    default:
-      return
+  await nextTick()
+
+  const rect = root.value?.getBoundingClientRect()
+  if (!rect) return
+  const pad = 8
+  if (rect.right > window.innerWidth - pad) {
+    left.value = Math.max(pad, window.innerWidth - rect.width - pad)
+  }
+  if (rect.bottom > window.innerHeight - pad) {
+    top.value = Math.max(pad, window.innerHeight - rect.height - pad)
   }
 }
 
-function onDragStart(e: DragEvent): void {
-  if (e.target instanceof HTMLImageElement) e.preventDefault()
+function onGlobalPointer(e: PointerEvent): void {
+  if (!open.value) return
+  if (e.target instanceof Node && root.value?.contains(e.target)) return
+  close()
+}
+
+function onKey(e: KeyboardEvent): void {
+  if (e.key === 'Escape') close()
+}
+
+function run(item: MenuItem): void {
+  close()
+  item.run?.()
 }
 
 onMounted(() => {
   document.addEventListener('contextmenu', onContextMenu)
-  document.addEventListener('mousedown', onPointerDown)
-  document.addEventListener('keydown', onKeyDown, true)
-  document.addEventListener('dragstart', onDragStart)
-  window.addEventListener('resize', closeMenu)
-  window.addEventListener('blur', closeMenu)
+  document.addEventListener('pointerdown', onGlobalPointer, true)
+  document.addEventListener('keydown', onKey)
+  window.addEventListener('scroll', close, { passive: true })
+  window.addEventListener('resize', close)
 })
 
 onUnmounted(() => {
   document.removeEventListener('contextmenu', onContextMenu)
-  document.removeEventListener('mousedown', onPointerDown)
-  document.removeEventListener('keydown', onKeyDown, true)
-  document.removeEventListener('dragstart', onDragStart)
-  window.removeEventListener('resize', closeMenu)
-  window.removeEventListener('blur', closeMenu)
+  document.removeEventListener('pointerdown', onGlobalPointer, true)
+  document.removeEventListener('keydown', onKey)
+  window.removeEventListener('scroll', close)
+  window.removeEventListener('resize', close)
 })
 </script>
 
 <template>
-  <div
-    ref="menuEl"
-    class="ctx-menu"
-    :class="{ open: state.visible }"
-    :style="{ left: `${pos.x}px`, top: `${pos.y}px` }"
-    role="menu"
-    :aria-hidden="!state.visible"
-  >
-    <template v-for="(entry, i) in state.entries" :key="i">
-      <div v-if="entry.kind === 'sep'" class="ctx-sep" />
-      <div v-else-if="entry.kind === 'header'" class="ctx-header" :title="entry.text">
-        {{ entry.text }}
-      </div>
-      <button
-        v-else
-        class="ctx-item"
-        :class="{ active: state.active === i, disabled: entry.disabled }"
-        type="button"
-        role="menuitem"
-        tabindex="-1"
-        @mouseenter="setActive(i)"
-        @click="run(entry, $event)"
-      >
-        <span class="ctx-icon">{{ entry.icon }}</span>
-        <span class="ctx-label">{{ entry.label }}</span>
-        <span v-if="entry.shortcut" class="ctx-shortcut">{{ entry.shortcut }}</span>
-      </button>
-    </template>
-  </div>
+  <Teleport to="body">
+    <div
+      v-if="open"
+      ref="root"
+      class="ctx"
+      role="menu"
+      :style="{ left: `${left}px`, top: `${top}px` }"
+      @contextmenu.prevent
+    >
+      <template v-for="item in items" :key="item.id">
+        <div v-if="item.sep" class="ctx-sep" role="separator" />
+        <button
+          v-else
+          class="ctx-item"
+          type="button"
+          role="menuitem"
+          @click="run(item)"
+        >
+          <Icon v-if="item.icon" :name="item.icon" :size="13" />
+          <span>{{ item.label }}</span>
+        </button>
+      </template>
+    </div>
+  </Teleport>
 </template>
