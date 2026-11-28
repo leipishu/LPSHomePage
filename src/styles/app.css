@@ -2649,3 +2649,123 @@ html[data-theme='light'] .dlg-scrim {
 .lightbox-leave-to {
   opacity: 0;
 }
+
+/* ── 短动态 ────────────────────────────────────────────── */
+
+.note-list {
+  list-style: none;
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+}
+
+.note-item {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 0 clamp(16px, 3vw, 34px);
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--nav-h) + 20px);
+}
+
+.note-time {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 3px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.note-day {
+  color: var(--fg-2);
+  font-size: 0.8125rem;
+}
+
+.note-body {
+  position: relative;
+}
+
+.note-text {
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--fg-2);
+}
+
+.note-text p {
+  margin: 0 0 0.6em;
+}
+
+.note-text p:last-child {
+  margin-bottom: 0;
+}
+
+.note-text a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+}
+
+.note-text a:hover {
+  color: var(--accent);
+}
+
+.note-text code {
+  padding: 0.1em 0.36em;
+  border-radius: 4px;
+  border: 1px solid var(--code-line);
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 0.85em;
+}
+
+.note-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.note-tags .tag-chip {
+  padding: 2px 8px;
+  font-size: 0.6875rem;
+}
+
+/* 悬浮出现锚点，和文章标题一个规则 */
+.note-anchor {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.note-item:hover .note-anchor {
+  opacity: 1;
+}
+
+.note-anchor:hover {
+  color: var(--accent);
+}
+
+@media (hover: none) {
+  .note-anchor {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .note-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .note-time {
+    flex-direction: row;
+    gap: 8px;
+    padding-top: 0;
+  }
+}

@@ -10,6 +10,7 @@ import AboutView from './views/AboutView.vue'
 import HomeView from './views/HomeView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 import PostsView from './views/PostsView.vue'
+import NotesView from './views/NotesView.vue'
 import PostView from './views/PostView.vue'
 import TagsView from './views/TagsView.vue'
 import { hideBoot } from './core/boot'
@@ -29,6 +30,8 @@ const view = computed(() => {
       return PostsView
     case 'post':
       return PostView
+    case 'notes':
+      return NotesView
     case 'tags':
     case 'tag':
       return TagsView
@@ -60,6 +63,8 @@ watch(
       document.title = `${copy().posts.title} — ${base}`
     } else if (name === 'tag' && route.value.tag) {
       document.title = `${route.value.tag} — ${base}`
+    } else if (name === 'notes') {
+      document.title = `${copy().notes.title} — ${base}`
     } else if (name === 'tags') {
       document.title = `${copy().tags.title} — ${base}`
     } else if (name === 'about') {

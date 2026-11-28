@@ -20,12 +20,13 @@
 - **标识动效** —— 位图 logo 矢量化成两层（暖色 / 实心墨色）。三段动画轮播：点阵逐格亮起拼成形状、描边书写、印章落版；每段落定后暖色层压上，静止时保持完整状态
 - **Markdown 博客** —— `src/content/posts/*.md`，自写 frontmatter 解析，`marked` 渲染
 - **代码高亮** —— 构建期用 `highlight.js` 上色，支持 ts/js/css/html/java/groovy/bash/json；每块带语言标签和复制按钮
+- **短动态** —— `/notes` 时间轴，只记琐碎事。数据在 `src/content/notes.md`，新条目加在最上面，`---` 分隔，首行是 `YYYY-MM-DD HH:mm`；日期行后面可以跟 `#标签`
 - **标签页** —— `/tags` 是词云（字号跟文章数走），`/tags/<标签>` 单页列出该标签下的文章
 - **相关文章** —— 按标签重叠度排序，自动排除上下篇
 - **标题锚点** —— h2/h3 的 id 由标题文字生成，悬浮出现 `#` 可复制段落链接；目录跟随滚动高亮
 - **图片灯箱** —— 正文图片点击放大，Esc 或点击空白关闭
 - **草稿** —— frontmatter 写 `draft: true`，构建时排除，开发时仍可见
-- **RSS / sitemap / 静态 meta** —— 构建期生成 `feed.xml`、`sitemap.xml`、`robots.txt`，并给每条路由写一份带 OG、canonical、JSON-LD 的 HTML
+- **RSS / sitemap / 静态 meta** —— 构建期生成 `feed.xml`（文章）、`notes.xml`（动态，单独一份，避免刷屏）、`sitemap.xml`、`robots.txt`，并给每条路由写一份带 OG、canonical、JSON-LD 的 HTML
 - **搜索** —— 顶栏入口，按 `/` 或 `⌘K` 唤起弹层；标题、摘要、正文全文匹配，方向键 + 回车打开
 - **标签筛选** —— 可同时选多个（交集），再点一次取消；状态写进 URL，可分享
 - **文章侧栏** —— 阅读时长、标签、自动生成的目录（h2 / h3 加锚点），桌面端吸顶、窄屏移到标题下方
@@ -66,6 +67,8 @@ src/
 │   ├── site.ts             config.json 读取与类型
 │   ├── posts.ts            glob + 目录 + 搜索 + 相关文章
 │   ├── frontmatter.ts      frontmatter 解析（构建脚本也用）
+│   ├── notes.ts            短动态：解析 + 渲染
+│   ├── note-parse.ts       动态的纯解析（构建脚本也用）
 │   ├── markdown.ts         统一渲染（代码块包装 + 高亮）
 │   ├── highlight.ts        highlight.js 语言注册与别名
 │   ├── code-copy.ts        代码块复制按钮
@@ -90,7 +93,7 @@ src/
 │   ├── SkillGrid.vue       技能卡片 + 悬浮详情
 │   ├── PostList.vue
 │   └── BackToTop.vue
-├── views/                  Home / Posts / Post / Tags / About / NotFound
+├── views/                  Home / Posts / Post / Notes / Tags / About / NotFound
 └── styles/
     ├── tokens.css          两套配色令牌
     └── app.css             版式与正文排版

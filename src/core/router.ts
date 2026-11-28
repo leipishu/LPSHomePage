@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-export type RouteName = 'home' | 'posts' | 'post' | 'tags' | 'tag' | 'about' | 'notfound'
+export type RouteName = 'home' | 'posts' | 'post' | 'notes' | 'tags' | 'tag' | 'about' | 'notfound'
 
 export interface Route {
   name: RouteName
@@ -32,6 +32,7 @@ function parse(pathAndQuery: string): Route {
 
   if (path === '/' || path === '') return { name: 'home', query }
   if (path === '/posts') return { name: 'posts', query }
+  if (path === '/notes') return { name: 'notes', query }
   if (path === '/about') return { name: 'about', query }
 
   if (path === '/tags') return { name: 'tags', query }

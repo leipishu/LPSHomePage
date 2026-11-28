@@ -16,7 +16,8 @@
       "posts": "文章",
       "about": "关于",
       "aria": "主导航",
-      "tags": "标签"
+      "tags": "标签",
+      "notes": "动态"
     },
     "actions": {
       "readPosts": "读文章",
@@ -119,6 +120,11 @@
       "back": "所有文章",
       "empty": "这个标签下还没有文章。",
       "indexLede": "共 {n} 个标签"
+    },
+    "notes": {
+      "title": "动态",
+      "lede": "共 {n} 条",
+      "empty": "还没有动态。"
     }
   },
   "social": [

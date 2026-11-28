@@ -4,6 +4,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { splitFrontmatter, toPlain } from './src/core/frontmatter'
+import { parseNotes } from './src/core/note-parse'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 
@@ -72,6 +73,7 @@ function blogMeta(): Plugin {
       }
 
       const posts = await readPosts()
+      const notes = parseNotes(await readFile(join(root, 'src/content/notes.md'), 'utf8'))
       const dist = join(root, 'dist')
       const template = await readFile(join(dist, 'index.html'), 'utf8')
       const stamp = new Date().toISOString()
@@ -150,6 +152,15 @@ function blogMeta(): Plugin {
       )
 
       await write(
+        '/notes',
+        page({
+          title: `动态 — ${profile.name}`,
+          description: `共 ${notes.length} 条动态`,
+          path: '/notes',
+        }),
+      )
+
+      await write(
         '/tags',
         page({ title: `标签 — ${profile.name}`, description: '按标签浏览文章', path: '/tags' }),
       )
@@ -220,10 +231,39 @@ ${items}
 `
       await writeFile(join(dist, 'feed.xml'), feed, 'utf8')
 
+      // 短动态单独一份 feed：更新频繁，混进主 feed 会把文章淹掉
+      const noteItems = notes
+        .map(
+          (note) => `    <item>
+      <title>${esc(note.date)} ${esc(note.time)}</title>
+      <link>${esc(url(`/notes#${note.id}`))}</link>
+      <guid isPermaLink="true">${esc(url(`/notes#${note.id}`))}</guid>
+      <pubDate>${rfc822(note.date)}</pubDate>
+      <description>${esc(toPlain(note.body).slice(0, 200))}</description>
+    </item>`,
+        )
+        .join('\n')
+
+      const notesFeed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${esc(profile.name)} · 动态</title>
+    <link>${esc(url('/notes'))}</link>
+    <description>${esc(profile.name)}的短动态</description>
+    <language>zh-CN</language>
+    <lastBuildDate>${new Date(stamp).toUTCString()}</lastBuildDate>
+    <atom:link href="${esc(url('/notes.xml'))}" rel="self" type="application/rss+xml"/>
+${noteItems}
+  </channel>
+</rss>
+`
+      await writeFile(join(dist, 'notes.xml'), notesFeed, 'utf8')
+
       // sitemap
       const entries = [
         { path: '/', priority: '1.0', lastmod: stamp.slice(0, 10) },
         { path: '/posts', priority: '0.9', lastmod: stamp.slice(0, 10) },
+        { path: '/notes', priority: '0.8', lastmod: notes[0]?.date ?? stamp.slice(0, 10) },
         { path: '/tags', priority: '0.6', lastmod: stamp.slice(0, 10) },
         { path: '/about', priority: '0.7', lastmod: stamp.slice(0, 10) },
         ...tags.map((tag) => ({
@@ -256,7 +296,7 @@ ${entries
       )
 
       console.log(
-        `\n[blog-meta] ${posts.length} 篇文章 / ${tags.length} 个标签，已生成 RSS、sitemap 与 ${entries.length} 份静态页面`,
+        `\n[blog-meta] ${posts.length} 篇文章 / ${notes.length} 条动态 / ${tags.length} 个标签，已生成 RSS、sitemap 与 ${entries.length} 份静态页面`,
       )
     },
   }

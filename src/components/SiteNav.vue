@@ -15,6 +15,7 @@ const scrolled = ref(false)
 
 const links = [
   { name: 'posts', label: text.nav.posts, path: '/posts' },
+  { name: 'notes', label: text.nav.notes, path: '/notes' },
   { name: 'tags', label: text.nav.tags, path: '/tags' },
   { name: 'about', label: text.nav.about, path: '/about' },
 ] as const
