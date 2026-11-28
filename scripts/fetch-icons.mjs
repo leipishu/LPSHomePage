@@ -58,11 +58,11 @@ async function grabSimple(slug) {
   return { viewBox, d }
 }
 
-/** 手绘：等轴立方体，给 Minecraft 模组用 */
+/** 手绘：苦力怕的脸，8×8 像素格，四周留一格边距 */
 const CUSTOM = {
   minecraft: {
-    viewBox: '0 0 24 24',
-    d: 'M12 2.4 21 7.2v9.6L12 21.6 3 16.8V7.2zM12 4.7 5.1 8.4l6.9 3.7 6.9-3.7zM4.8 10v5.9l6.4 3.4v-5.9zm14.4 0-6.4 3.4v5.9l6.4-3.4z',
+    viewBox: '1.5 1.5 7 7',
+    d: 'M2 2h2v1h-2zM6 2h2v1h-2zM2 3h2v1h-2zM6 3h2v1h-2zM4 4h2v1h-2zM3 5h4v1h-4zM3 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1z',
   },
 }
 

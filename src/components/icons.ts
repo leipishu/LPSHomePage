@@ -113,8 +113,8 @@ export const ICONS: Record<string, IconDef> = {
     d: 'M24,1.61H14.06L12,5.16,9.94,1.61H0L12,22.39ZM12,14.08,5.16,2.23H9.59L12,6.41l2.41-4.18h4.43Z',
   },
   "minecraft": {
-    viewBox: '0 0 24 24',
-    d: 'M12 2.4 21 7.2v9.6L12 21.6 3 16.8V7.2zM12 4.7 5.1 8.4l6.9 3.7 6.9-3.7zM4.8 10v5.9l6.4 3.4v-5.9zm14.4 0-6.4 3.4v5.9l6.4-3.4z',
+    viewBox: '1.5 1.5 7 7',
+    d: 'M2 2h2v1h-2zM6 2h2v1h-2zM2 3h2v1h-2zM6 3h2v1h-2zM4 4h2v1h-2zM3 5h4v1h-4zM3 6h1v1h-1zM6 6h1v1h-1zM3 7h1v1h-1zM6 7h1v1h-1z',
   },
 }
 
