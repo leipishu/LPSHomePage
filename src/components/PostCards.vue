@@ -17,7 +17,13 @@ defineProps<{ posts: Post[] }>()
         @click.prevent="navigate(`/posts/${post.slug}`)"
       >
         <span class="post-card-cover">
-          <img v-if="post.cover" :src="coverUrl(post.cover)" alt="" loading="lazy" decoding="async">
+          <img
+            v-if="post.cover"
+            :src="coverUrl(post.cover)"
+            :alt="`${post.title} 封面`"
+            loading="lazy"
+            decoding="async"
+          >
           <span v-else class="post-card-art" :style="{ background: gradientFor(post.slug) }">
             <Icon name="pen-nib" :size="40" />
           </span>

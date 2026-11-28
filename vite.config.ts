@@ -15,6 +15,8 @@ interface Entry {
   tags: string[]
   summary: string
   plain: string
+  /** 封面路径，如 /covers/build-notes.jpg */
+  cover: string
   draft: boolean
 }
 
@@ -32,6 +34,7 @@ async function readPosts(): Promise<Entry[]> {
       date: String(data.date ?? '1970-01-01'),
       tags: Array.isArray(data.tags) ? data.tags : [],
       summary: String(data.summary ?? ''),
+      cover: String(data.cover ?? ''),
       plain: toPlain(body),
       draft: data.draft === 'true',
     })
@@ -116,6 +119,33 @@ function blogMeta(): Plugin {
 
       const url = (path: string): string => `${site}${path}`
 
+      /** 社交账号，用于 Person.sameAs */
+      const socialLinks: string[] = ((config.social ?? []) as { url?: string }[])
+        .map((item) => item.url)
+        .filter((item): item is string => Boolean(item))
+
+      const person = {
+        '@type': 'Person',
+        name: profile.name,
+        url: site,
+        sameAs: socialLinks,
+      }
+
+      /** 站点默认分享图：拿最新一篇的封面 */
+      const defaultImage = posts[0]?.cover ? url(posts[0].cover) : url('/apple-touch-icon.png')
+      const defaultImageAlt = posts[0] ? `${profile.name}的博客` : profile.name
+
+      /** 面包屑 */
+      const crumbs = (items: { name: string; path: string }[]) => ({
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: item.name,
+          item: url(item.path),
+        })),
+      })
+
       const head = (meta: {
         title: string
         description: string
@@ -123,9 +153,14 @@ function blogMeta(): Plugin {
         type?: string
         published?: string
         tags?: string[]
-        jsonld?: unknown
+        image?: string
+        imageAlt?: string
+        jsonld?: unknown | unknown[]
       }): string => {
         const canonical = url(meta.path)
+        const image = meta.image ?? defaultImage
+        const imageAlt = meta.imageAlt ?? defaultImageAlt
+
         const tags = [
           `<link rel="canonical" href="${esc(canonical)}">`,
           `<meta property="og:type" content="${meta.type ?? 'website'}">`,
@@ -134,9 +169,16 @@ function blogMeta(): Plugin {
           `<meta property="og:description" content="${esc(meta.description)}">`,
           `<meta property="og:url" content="${esc(canonical)}">`,
           `<meta property="og:locale" content="zh_CN">`,
-          `<meta name="twitter:card" content="summary">`,
+          `<meta property="og:image" content="${esc(image)}">`,
+          `<meta property="og:image:type" content="image/jpeg">`,
+          `<meta property="og:image:width" content="1280">`,
+          `<meta property="og:image:height" content="672">`,
+          `<meta property="og:image:alt" content="${esc(imageAlt)}">`,
+          `<meta name="twitter:card" content="summary_large_image">`,
           `<meta name="twitter:title" content="${esc(meta.title)}">`,
           `<meta name="twitter:description" content="${esc(meta.description)}">`,
+          `<meta name="twitter:image" content="${esc(image)}">`,
+          `<meta name="twitter:image:alt" content="${esc(imageAlt)}">`,
         ]
         if (meta.published) {
           tags.push(`<meta property="article:published_time" content="${meta.published}">`)
@@ -145,8 +187,10 @@ function blogMeta(): Plugin {
           tags.push(`<meta property="article:tag" content="${esc(tag)}">`)
         }
         if (meta.jsonld) {
+          const graph = Array.isArray(meta.jsonld) ? meta.jsonld : [meta.jsonld]
+          const payload = { '@context': 'https://schema.org', '@graph': graph }
           tags.push(
-            `<script type="application/ld+json">${JSON.stringify(meta.jsonld).replace(/</g, '\\u003c')}</script>`,
+            `<script type="application/ld+json">${JSON.stringify(payload).replace(/</g, '\\u003c')}</script>`,
           )
         }
         return tags.join('\n    ')
@@ -171,28 +215,107 @@ function blogMeta(): Plugin {
 
       const description = `${profile.name}的个人博客：${profile.statement}`
 
-      // 首页：覆盖根 index.html
+      // 标签按篇数排序，取前几个写进列表页描述
+      const tagCounts = [...posts
+        .reduce((map, post) => {
+          for (const tag of post.tags) map.set(tag, (map.get(tag) ?? 0) + 1)
+          return map
+        }, new Map<string, number>())]
+        .map(([tag, count]) => ({ tag, count }))
+        .sort((a, b) => b.count - a.count)
+      const tags = tagCounts.map((item) => item.tag).sort()
+      const topTags = tagCounts.slice(0, 4).map((item) => item.tag).join('、')
+      const photoTotal = albums.reduce((sum, album) => sum + album.count, 0)
+
+      // 首页：WebSite（带站内搜索）+ 作者
       await write(
         '/',
-        page({ title: `${profile.name} — ${profile.handle}`, description, path: '/' }),
+        page({
+          title: `${profile.name} — ${profile.handle}`,
+          description,
+          path: '/',
+          jsonld: [
+            {
+              '@type': 'WebSite',
+              name: profile.name,
+              url: site,
+              inLanguage: 'zh-CN',
+              description,
+              publisher: person,
+              potentialAction: {
+                '@type': 'SearchAction',
+                target: {
+                  '@type': 'EntryPoint',
+                  urlTemplate: url('/posts?q={search_term_string}'),
+                },
+                'query-input': 'required name=search_term_string',
+              },
+            },
+            person,
+          ],
+        }),
       )
 
+      // 文章列表
       await write(
         '/posts',
-        page({ title: `文章 — ${profile.name}`, description: `共 ${posts.length} 篇`, path: '/posts' }),
+        page({
+          title: `文章 — ${profile.name}`,
+          description: `${profile.name}的全部文章，共 ${posts.length} 篇，涉及 ${topTags} 等主题：Minecraft 模组开发、前端工程与工具实践。`,
+          path: '/posts',
+          jsonld: [
+            {
+              '@type': 'CollectionPage',
+              name: `文章 — ${profile.name}`,
+              url: url('/posts'),
+              inLanguage: 'zh-CN',
+              isPartOf: { '@type': 'WebSite', url: site },
+            },
+            crumbs([
+              { name: '首页', path: '/' },
+              { name: '文章', path: '/posts' },
+            ]),
+          ],
+        }),
       )
 
       await write(
         '/about',
-        page({ title: `关于 — ${profile.name}`, description: profile.shortBio, path: '/about' }),
+        page({
+          title: `关于 — ${profile.name}`,
+          description: profile.shortBio,
+          path: '/about',
+          jsonld: [
+            {
+              '@type': 'AboutPage',
+              name: `关于 — ${profile.name}`,
+              url: url('/about'),
+              inLanguage: 'zh-CN',
+              mainEntity: person,
+            },
+            person,
+          ],
+        }),
       )
 
       await write(
         '/notes',
         page({
           title: `动态 — ${profile.name}`,
-          description: `共 ${notes.length} 条动态`,
+          description: `${profile.name}的短动态：开发进展、折腾记录和随手笔记，共 ${notes.length} 条。`,
           path: '/notes',
+          jsonld: [
+            {
+              '@type': 'CollectionPage',
+              name: `动态 — ${profile.name}`,
+              url: url('/notes'),
+              inLanguage: 'zh-CN',
+            },
+            crumbs([
+              { name: '首页', path: '/' },
+              { name: '动态', path: '/notes' },
+            ]),
+          ],
         }),
       )
 
@@ -200,8 +323,20 @@ function blogMeta(): Plugin {
         '/gallery',
         page({
           title: `图片 — ${profile.name}`,
-          description: `${albums.length} 个相册，共 ${albums.reduce((n, a) => n + a.count, 0)} 张照片`,
+          description: `${profile.name}的照片集：${albums.length} 个相册，共 ${photoTotal} 张照片。`,
           path: '/gallery',
+          jsonld: [
+            {
+              '@type': 'CollectionPage',
+              name: `图片 — ${profile.name}`,
+              url: url('/gallery'),
+              inLanguage: 'zh-CN',
+            },
+            crumbs([
+              { name: '首页', path: '/' },
+              { name: '图片', path: '/gallery' },
+            ]),
+          ],
         }),
       )
 
@@ -210,28 +345,75 @@ function blogMeta(): Plugin {
           `/gallery/${album.slug}`,
           page({
             title: `${album.title} — ${profile.name}`,
-            description: album.summary || `${album.count} 张照片`,
+            description: album.summary || `《${album.title}》相册，共 ${album.count} 张照片。`,
             path: `/gallery/${album.slug}`,
             type: 'article',
             published: album.date,
+            imageAlt: album.title,
+            jsonld: [
+              {
+                '@type': 'CollectionPage',
+                name: album.title,
+                url: url(`/gallery/${album.slug}`),
+                datePublished: album.date,
+                inLanguage: 'zh-CN',
+              },
+              crumbs([
+                { name: '首页', path: '/' },
+                { name: '图片', path: '/gallery' },
+                { name: album.title, path: `/gallery/${album.slug}` },
+              ]),
+            ],
           }),
         )
       }
 
       await write(
         '/tags',
-        page({ title: `标签 — ${profile.name}`, description: '按标签浏览文章', path: '/tags' }),
+        page({
+          title: `标签 — ${profile.name}`,
+          description: `按标签浏览${profile.name}的文章，共 ${tags.length} 个标签：${tagCounts.slice(0, 6).map((item) => item.tag).join('、')}。`,
+          path: '/tags',
+          jsonld: [
+            {
+              '@type': 'CollectionPage',
+              name: `标签 — ${profile.name}`,
+              url: url('/tags'),
+              inLanguage: 'zh-CN',
+            },
+            crumbs([
+              { name: '首页', path: '/' },
+              { name: '标签', path: '/tags' },
+            ]),
+          ],
+        }),
       )
 
-      const tags = [...new Set(posts.flatMap((post) => post.tags))].sort()
       for (const tag of tags) {
-        const count = posts.filter((post) => post.tags.includes(tag)).length
+        const tagged = posts.filter((post) => post.tags.includes(tag))
+        const tagPath = `/tags/${encodeURIComponent(tag)}`
         await write(
-          `/tags/${tag}`,
+          tagPath,
           page({
             title: `${tag} — ${profile.name}`,
-            description: `标签 ${tag} 下共 ${count} 篇文章`,
-            path: `/tags/${encodeURIComponent(tag)}`,
+            description: `标签「${tag}」下的 ${tagged.length} 篇文章：${tagged
+              .slice(0, 2)
+              .map((post) => post.title)
+              .join('、')}。`,
+            path: tagPath,
+            jsonld: [
+              {
+                '@type': 'CollectionPage',
+                name: `${tag} — ${profile.name}`,
+                url: url(tagPath),
+                inLanguage: 'zh-CN',
+              },
+              crumbs([
+                { name: '首页', path: '/' },
+                { name: '标签', path: '/tags' },
+                { name: tag, path: tagPath },
+              ]),
+            ],
           }),
         )
       }
@@ -246,19 +428,43 @@ function blogMeta(): Plugin {
             type: 'article',
             published: post.date,
             tags: post.tags,
-            jsonld: {
-              '@context': 'https://schema.org',
-              '@type': 'BlogPosting',
-              headline: post.title,
-              description: post.summary,
-              datePublished: post.date,
-              url: url(`/posts/${post.slug}`),
-              author: { '@type': 'Person', name: profile.name, url: site },
-              keywords: post.tags.join(', '),
-            },
+            image: post.cover ? url(post.cover) : undefined,
+            imageAlt: post.title,
+            jsonld: [
+              {
+                '@type': 'BlogPosting',
+                headline: post.title,
+                description: post.summary,
+                datePublished: post.date,
+                url: url(`/posts/${post.slug}`),
+                inLanguage: 'zh-CN',
+                image: post.cover
+                  ? { '@type': 'ImageObject', url: url(post.cover), width: 1280, height: 672 }
+                  : undefined,
+                author: person,
+                publisher: person,
+                mainEntityOfPage: { '@type': 'WebPage', '@id': url(`/posts/${post.slug}`) },
+                keywords: post.tags.join(', '),
+              },
+              crumbs([
+                { name: '首页', path: '/' },
+                { name: '文章', path: '/posts' },
+                { name: post.title, path: `/posts/${post.slug}` },
+              ]),
+            ],
           }),
         )
       }
+
+      // 404：Vercel 对未知路径返回它，状态码 404，别让搜索引擎把无效地址当有效页
+      const notFound = page({
+        title: `页面不存在 — ${profile.name}`,
+        description: '这个地址没有对应的内容，可能已经改名或删掉了。',
+        path: '/404',
+      })
+        .replace(/<link rel="canonical"[^>]*>\s*/, '')
+        .replace('</head>', '    <meta name="robots" content="noindex">\n  </head>')
+      await writeFile(join(dist, '404.html'), notFound, 'utf8')
 
       // RSS
       const items = posts
@@ -317,23 +523,24 @@ ${noteItems}
 `
       await writeFile(join(dist, 'notes.xml'), notesFeed, 'utf8')
 
-      // sitemap
+      // sitemap：lastmod 用内容自身的日期，而不是构建时间
+      const newestPost = posts[0]?.date ?? stamp.slice(0, 10)
       const entries = [
-        { path: '/', priority: '1.0', lastmod: stamp.slice(0, 10) },
-        { path: '/posts', priority: '0.9', lastmod: stamp.slice(0, 10) },
-        { path: '/notes', priority: '0.8', lastmod: notes[0]?.date ?? stamp.slice(0, 10) },
-        { path: '/gallery', priority: '0.7', lastmod: albums[0]?.date ?? stamp.slice(0, 10) },
-        { path: '/tags', priority: '0.6', lastmod: stamp.slice(0, 10) },
+        { path: '/', priority: '1.0', lastmod: newestPost },
+        { path: '/posts', priority: '0.9', lastmod: newestPost },
+        { path: '/notes', priority: '0.8', lastmod: notes[0]?.date ?? newestPost },
+        { path: '/gallery', priority: '0.7', lastmod: albums[0]?.date ?? newestPost },
+        { path: '/tags', priority: '0.6', lastmod: newestPost },
         ...albums.map((album) => ({
           path: `/gallery/${album.slug}`,
           priority: '0.6',
           lastmod: album.date,
         })),
-        { path: '/about', priority: '0.7', lastmod: stamp.slice(0, 10) },
-        ...tags.map((tag) => ({
-          path: `/tags/${encodeURIComponent(tag)}`,
+        { path: '/about', priority: '0.7', lastmod: newestPost },
+        ...tagCounts.map((item) => ({
+          path: `/tags/${encodeURIComponent(item.tag)}`,
           priority: '0.5',
-          lastmod: stamp.slice(0, 10),
+          lastmod: posts.find((post) => post.tags.includes(item.tag))?.date ?? newestPost,
         })),
         ...posts.map((post) => ({ path: `/posts/${post.slug}`, priority: '0.8', lastmod: post.date })),
       ]

@@ -20,7 +20,13 @@ defineProps<{ posts: Post[] }>()
         @click.prevent="navigate(`/posts/${post.slug}`)"
       >
         <span class="post-thumb" aria-hidden="true">
-          <img v-if="post.cover" :src="coverUrl(post.cover)" alt="" loading="lazy" decoding="async">
+          <img
+            v-if="post.cover"
+            :src="coverUrl(post.cover)"
+            :alt="`${post.title} 封面`"
+            loading="lazy"
+            decoding="async"
+          >
           <span v-else class="post-thumb-art" :style="{ background: gradientFor(post.slug) }" />
         </span>
 
