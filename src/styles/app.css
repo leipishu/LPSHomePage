@@ -1859,8 +1859,8 @@ html[data-theme='light'] .wm-text path {
 }
 
 .card-label {
-  margin-bottom: 6px;
-  font-size: 0.75rem;
+  margin-bottom: 10px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -1889,16 +1889,16 @@ html[data-theme='light'] .wm-text path {
 .toc {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  max-height: 46vh;
+  gap: 4px;
+  max-height: 52vh;
   overflow-y: auto;
   scrollbar-width: thin;
 }
 
 .toc-link {
-  padding: 3px 0;
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  padding: 5px 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   text-align: left;
   color: var(--fg-2);
   transition: color 0.18s ease;
@@ -1909,8 +1909,8 @@ html[data-theme='light'] .wm-text path {
 }
 
 .toc-l3 {
-  padding-left: 12px;
-  font-size: 0.7813rem;
+  padding-left: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
