@@ -7,7 +7,7 @@ import SkillGrid from '@/components/SkillGrid.vue'
 import Wordmark from '@/components/Wordmark.vue'
 import { contributions } from '@/core/contributions'
 import { allPosts } from '@/core/posts'
-import { navigate } from '@/core/router'
+import { href, navigate } from '@/core/router'
 import { allSkills, fill, site } from '@/core/site'
 
 const config = site()
@@ -79,7 +79,7 @@ const totalContrib = computed(() => contributions.value?.total)
           <p class="hero-statement">{{ profile.statement }}</p>
 
           <div class="hero-actions">
-            <a class="btn btn-solid" href="#/posts" @click.prevent="navigate('/posts')">
+            <a class="btn btn-solid" :href="href('/posts')" @click.prevent="navigate('/posts')">
               {{ text.actions.readPosts }}
             </a>
             <a
@@ -101,7 +101,7 @@ const totalContrib = computed(() => contributions.value?.total)
       <section class="section">
         <div class="section-head">
           <h2 v-reveal>{{ text.home.postsTitle }}</h2>
-          <a v-reveal="60" class="more" href="#/posts" @click.prevent="navigate('/posts')">
+          <a v-reveal="60" class="more" :href="href('/posts')" @click.prevent="navigate('/posts')">
             {{ fill(text.actions.allPosts, { n: posts.length }) }}
           </a>
         </div>
@@ -139,7 +139,7 @@ const totalContrib = computed(() => contributions.value?.total)
       <section class="section">
         <div class="section-head">
           <h2 v-reveal>{{ text.home.aboutTitle }}</h2>
-          <a v-reveal="60" class="more" href="#/about" @click.prevent="navigate('/about')">
+          <a v-reveal="60" class="more" :href="href('/about')" @click.prevent="navigate('/about')">
             {{ text.actions.more }}
           </a>
         </div>

@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { asset } from '@/core/env'
-import { navigate, route } from '@/core/router'
+import { href, navigate, route } from '@/core/router'
 import { openSearch } from '@/core/search'
 import { copy, site } from '@/core/site'
 import { currentTheme, toggleTheme } from '@/core/theme'
@@ -35,7 +35,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 <template>
   <header class="nav" :class="{ 'is-scrolled': scrolled }">
     <div class="nav-inner">
-      <a class="nav-brand" href="#/" @click.prevent="navigate('/')">
+      <a class="nav-brand" :href="href('/')" @click.prevent="navigate('/')">
         <img
           class="nav-avatar"
           :src="asset(profile.avatar)"

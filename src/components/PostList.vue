@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { shortDate, type Post } from '@/core/posts'
-import { navigate } from '@/core/router'
+import { href, navigate } from '@/core/router'
 
 defineProps<{ posts: Post[] }>()
 </script>
@@ -15,7 +15,7 @@ defineProps<{ posts: Post[] }>()
     >
       <a
         class="post-link"
-        :href="`#/posts/${post.slug}`"
+        :href="href(`/posts/${post.slug}`)"
         @click.prevent="navigate(`/posts/${post.slug}`)"
       >
         <time class="post-date" :datetime="post.date">{{ shortDate(post.date) }}</time>

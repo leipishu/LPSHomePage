@@ -8,6 +8,14 @@ export interface Route {
   query: Record<string, string>
 }
 
+/** 部署在子路径时（BASE_URL 不为 /）需要带上前缀 */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** 拼站内链接，供模板里的 href 用 */
+export function href(path: string): string {
+  return `${BASE}${path}`
+}
+
 function parseQuery(raw: string): Record<string, string> {
   const out: Record<string, string> = {}
   if (!raw) return out
@@ -15,8 +23,8 @@ function parseQuery(raw: string): Record<string, string> {
   return out
 }
 
-function parse(hash: string): Route {
-  const raw = hash.replace(/^#/, '') || '/'
+function parse(pathAndQuery: string): Route {
+  const raw = pathAndQuery || '/'
   const [pathPart, queryPart] = raw.split('?')
   const path = pathPart || '/'
   const query = parseQuery(queryPart ?? '')
@@ -31,17 +39,28 @@ function parse(hash: string): Route {
   return { name: 'notfound', query }
 }
 
-const current = ref<Route>(parse(location.hash))
+/** 当前地址去掉 base 前缀后的路径 + 查询串 */
+function here(): string {
+  let path = location.pathname
+  if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length)
+  return (path || '/') + location.search
+}
+
+/** 旧链接是 #/posts/xxx 这种，首次加载时换成新地址，避免书签失效 */
+const legacy = location.hash.startsWith('#/') ? location.hash.slice(1) : null
+
+const current = ref<Route>(parse(legacy ?? here()))
 
 export { current as route }
 
 export function navigate(path: string): void {
-  const next = `#${path}`
-  if (location.hash === next) {
+  if (here() === path) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
     return
   }
-  location.hash = next
+  history.pushState(null, '', href(path))
+  current.value = parse(path)
+  window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
 }
 
 /** 只改查询参数，不重建视图，用于搜索与标签筛选 */
@@ -51,19 +70,20 @@ export function setQuery(query: Record<string, string>): void {
     if (value) params.set(key, value)
   }
   const qs = params.toString()
-  const base = location.hash.replace(/^#/, '').split('?')[0] || '/posts'
-  const next = `#${base}${qs ? `?${qs}` : ''}`
-  if (location.hash === next) return
-  history.replaceState(null, '', next)
+  const path = here().split('?')[0] || '/posts'
+  const next = `${path}${qs ? `?${qs}` : ''}`
+  if (here() === next) return
+  history.replaceState(null, '', href(next))
   current.value = parse(next)
 }
 
 export function initRouter(): void {
-  window.addEventListener('hashchange', () => {
-    current.value = parse(location.hash)
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  if (legacy) history.replaceState(null, '', href(legacy))
+
+  // 前进/后退交给浏览器，滚动位置由它恢复
+  window.addEventListener('popstate', () => {
+    current.value = parse(here())
   })
-  if (!location.hash) history.replaceState(null, '', '#/')
 }
 
 export function isActive(name: RouteName): boolean {

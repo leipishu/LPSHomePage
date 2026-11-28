@@ -13,7 +13,7 @@
 关于  /about       简介、链接、贡献图
 ```
 
-路由用 hash（`#/posts?tag=Rust`），任何静态托管都不用配 rewrite 规则。
+路由用 history 模式（`/posts?tag=Rust`），地址干净、可以直接分享。代价是托管方要把未知路径回退到 `index.html`——`vercel.json` 里已经配好 rewrite，并且排除了 `assets/`、`config.json`、`contributions.json`、`favicon.ico`。旧的 `#/posts/xxx` 链接会在首次加载时自动换成新地址。
 
 ## 特性
 
@@ -62,7 +62,7 @@ src/
 │   ├── markdown.ts         统一渲染（代码块包装 + 高亮）
 │   ├── highlight.ts        highlight.js 语言注册与别名
 │   ├── code-copy.ts        代码块复制按钮
-│   ├── router.ts           hash 路由（含查询参数）
+│   ├── router.ts           history 路由（含查询参数）
 │   ├── theme.ts            深/浅切换与持久化
 │   ├── contributions.ts    贡献数据与按周分组
 │   ├── reveal.ts           滚动揭示指令
@@ -175,7 +175,7 @@ node scripts/fetch-icons.mjs   # 编辑脚本里的 SOLID / BRANDS 列表
 
 ## 部署
 
-Vite 静态站点，`npm run build` 后把 `dist/` 交给任意静态托管。`vercel.json` 已写好 `framework: vite`、`outputDirectory: dist`。
+Vite 静态站点，`npm run build` 后把 `dist/` 交给静态托管。`vercel.json` 已写好 `framework: vite`、`outputDirectory: dist`，以及 SPA 回退的 rewrite——换托管方时记得补同样的规则，否则刷新子路径会 404。
 
 部署在子路径时，在 `vite.config.ts` 里加 `base: '/repo-name/'`。
 

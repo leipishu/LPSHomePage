@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import { findPost, formatDate, neighbors } from '@/core/posts'
-import { navigate, route } from '@/core/router'
+import { href, navigate, route } from '@/core/router'
 import { copy, fill } from '@/core/site'
 
 const text = copy()
@@ -88,7 +88,7 @@ function toHeading(id: string): void {
       </aside>
 
       <div class="post-main">
-        <a class="back-link" href="#/posts" @click.prevent="navigate('/posts')">
+        <a class="back-link" :href="href('/posts')" @click.prevent="navigate('/posts')">
           <Icon name="arrow-left" :size="12" />
           {{ text.post.back }}
         </a>
@@ -130,7 +130,7 @@ function toHeading(id: string): void {
           <a
             v-if="near.prev"
             class="post-nav-item"
-            :href="`#/posts/${near.prev.slug}`"
+            :href="href(`/posts/${near.prev.slug}`)"
             @click.prevent="navigate(`/posts/${near.prev.slug}`)"
           >
             <span class="post-nav-dir">
@@ -144,7 +144,7 @@ function toHeading(id: string): void {
           <a
             v-if="near.next"
             class="post-nav-item is-next"
-            :href="`#/posts/${near.next.slug}`"
+            :href="href(`/posts/${near.next.slug}`)"
             @click.prevent="navigate(`/posts/${near.next.slug}`)"
           >
             <span class="post-nav-dir">
@@ -162,7 +162,7 @@ function toHeading(id: string): void {
     <h1>{{ text.post.notFoundTitle }}</h1>
     <p class="list-lede">
       {{ text.post.notFoundLede }}
-      <a href="#/posts" @click.prevent="navigate('/posts')">{{ text.post.back }}</a>
+      <a :href="href('/posts')" @click.prevent="navigate('/posts')">{{ text.post.back }}</a>
     </p>
   </div>
 </template>

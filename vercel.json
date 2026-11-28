@@ -3,5 +3,11 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "npm install"
+  "installCommand": "npm install",
+  "rewrites": [
+    {
+      "source": "/((?!assets/|config\\.json|contributions\\.json|favicon\\.ico).*)",
+      "destination": "/index.html"
+    }
+  ]
 }
