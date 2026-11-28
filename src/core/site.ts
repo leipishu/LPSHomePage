@@ -110,6 +110,8 @@ export interface CopyConfig {
     filterLabel: string
     found: string
     clear: string
+    viewGrid: string
+    viewList: string
     empty: string
   }
   post: {

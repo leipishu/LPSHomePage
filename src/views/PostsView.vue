@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import Icon from '@/components/Icon.vue'
+import PostCards from '@/components/PostCards.vue'
 import PostList from '@/components/PostList.vue'
 import { allPosts, allTags, filterPosts, type Post } from '@/core/posts'
 import { route, setQuery } from '@/core/router'
@@ -12,6 +13,27 @@ const total = allPosts().length
 
 function parseTags(raw: string | undefined): string[] {
   return raw ? raw.split(',').filter(Boolean) : []
+}
+
+/** 视图：默认卡片，选择记在本地 */
+const VIEW_KEY = 'leipishu:posts-view'
+const mode = ref<'grid' | 'list'>(readMode())
+
+function readMode(): 'grid' | 'list' {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'
+  } catch {
+    return 'grid'
+  }
+}
+
+function setMode(next: 'grid' | 'list'): void {
+  mode.value = next
+  try {
+    localStorage.setItem(VIEW_KEY, next)
+  } catch {
+    // 隐私模式存不了就算了
+  }
 }
 
 const query = ref(route.value.query.q ?? '')
@@ -92,16 +114,44 @@ function reset(): void {
       </div>
     </div>
 
-    <p class="filter-summary">
-      {{ fill(text.posts.found, { n: results.length }) }}
-      <button v-if="query || selected.length" class="link-btn" type="button" @click="reset">
-        {{ text.posts.clear }}
-      </button>
-    </p>
+    <div class="filter-summary">
+      <p>
+        {{ fill(text.posts.found, { n: results.length }) }}
+        <button v-if="query || selected.length" class="link-btn" type="button" @click="reset">
+          {{ text.posts.clear }}
+        </button>
+      </p>
+
+      <div class="view-switch" role="group">
+        <button
+          class="view-btn"
+          :class="{ 'is-on': mode === 'grid' }"
+          type="button"
+          :aria-pressed="mode === 'grid'"
+          :title="text.posts.viewGrid"
+          :aria-label="text.posts.viewGrid"
+          @click="setMode('grid')"
+        >
+          <Icon name="table-cells-large" :size="14" />
+        </button>
+        <button
+          class="view-btn"
+          :class="{ 'is-on': mode === 'list' }"
+          type="button"
+          :aria-pressed="mode === 'list'"
+          :title="text.posts.viewList"
+          :aria-label="text.posts.viewList"
+          @click="setMode('list')"
+        >
+          <Icon name="list-ul" :size="14" />
+        </button>
+      </div>
+    </div>
 
     <div v-for="(group, gi) in groups" :key="group[0]" v-reveal="gi * 60" class="year-group">
       <p class="year-label">{{ group[0] }}</p>
-      <PostList :posts="group[1]" />
+      <PostCards v-if="mode === 'grid'" :posts="group[1]" />
+      <PostList v-else :posts="group[1]" />
     </div>
 
     <p v-if="!results.length" class="empty">

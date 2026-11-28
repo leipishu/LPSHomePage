@@ -4142,7 +4142,7 @@ html[data-theme='light'] .dlg-scrim {
 .bento {
   display: grid;
   /* 左边一列放大头（文章、代码记录），右边一列放其余卡片 */
-  grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
   align-items: start;
   gap: 14px;
   padding-top: clamp(40px, 5vw, 76px);
@@ -4153,6 +4153,18 @@ html[data-theme='light'] .dlg-scrim {
   flex-direction: column;
   gap: 14px;
   min-width: 0;
+}
+
+/* 关于页：技能和代码记录并排，两张卡等高 */
+.bento-about {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+/* 技能固定排成两行（八个图标，一行四个） */
+.bento-about .skill-cards {
+  max-width: 400px;
+  margin-inline: auto;
 }
 
 .bento-card {
@@ -4393,14 +4405,19 @@ html[data-theme='light'] .dlg-scrim {
   line-height: 1.65;
 }
 
-/* 贡献图在窄列里：格子缩一号，彻底不出现滚动条 */
+/* 贡献图：格子按卡片宽度算，永远铺满且不出滚动条 */
 .bento-contrib .cal-scroll {
-  --cal-cell: 11px;
+  container-type: inline-size;
   scrollbar-width: none;
 }
 
 .bento-contrib .cal-scroll::-webkit-scrollbar {
   display: none;
+}
+
+.bento-contrib .cal-inner {
+  /* 26 周 ×（格子 + 2px 间距）+ 左侧星期列，正好塞满 */
+  --cal-cell: clamp(9px, calc((100cqw - 34px) / 26 - 2px), 17px);
 }
 
 /* 技能卡：内容垂直居中，卡片撑满行高 */
@@ -4449,5 +4466,145 @@ html[data-theme='light'] .dlg-scrim {
   .bento-card {
     padding: 18px 18px 20px;
     border-radius: 14px;
+  }
+}
+
+/* ── 文章列表：卡片视图 ───────────────────────────────── */
+
+.filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.view-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.view-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 26px;
+  border-radius: 999px;
+  color: var(--muted);
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.view-btn:hover {
+  color: var(--fg);
+}
+
+.view-btn.is-on {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+}
+
+.post-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  list-style: none;
+  margin-top: 18px;
+}
+
+.post-card {
+  min-width: 0;
+}
+
+.post-card-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 2%, transparent);
+  transition: border-color 0.25s ease, background-color 0.25s ease,
+    transform 0.3s var(--ease);
+}
+
+.post-card-link:hover {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--fg) 3.4%, transparent);
+  transform: translateY(-2px);
+}
+
+.post-card-cover {
+  display: block;
+  aspect-ratio: 1280 / 672;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.post-card-cover img,
+.post-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+
+.post-card-art {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.post-card-link:hover .post-card-cover img {
+  transform: scale(1.04);
+}
+
+.post-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+
+.post-card-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  transition: color 0.2s ease;
+}
+
+.post-card-link:hover .post-card-title {
+  color: var(--accent);
+}
+
+.post-card-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  color: var(--fg-2);
+}
+
+.post-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .post-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
