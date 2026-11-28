@@ -42,6 +42,7 @@ const SOLID = [
   'chevron-left',
   'chevron-right',
   'expand',
+  'pen-nib',
 ]
 
 const BRANDS = ['github', 'java', 'bilibili']

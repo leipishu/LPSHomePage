@@ -2,6 +2,7 @@
 title: 把位图 logo 描成矢量
 date: 2026-11-27
 tags: [SVG, 图形]
+cover: /covers/svg-tracing.jpg
 summary: potrace 只能描二值图，难的是怎么把「白色高光」和「真正的镂空」分开。
 ---
 

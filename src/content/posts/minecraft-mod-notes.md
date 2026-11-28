@@ -2,6 +2,7 @@
 title: 写Minecraft模组的几点经验
 date: 2026-11-27
 tags: [Minecraft, Java]
+cover: /covers/minecraft-mod-notes.jpg
 summary: 6 个版本 × 2 个加载器，难的不是写功能，而是版本差、加载器差和编译期看不见的错误。
 ---
 

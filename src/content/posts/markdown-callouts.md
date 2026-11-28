@@ -2,6 +2,7 @@
 title: 给 Markdown 加一套提示块
 date: 2026-11-28
 tags: [前端, 工程]
+cover: /covers/markdown-callouts.jpg
 summary: 用 marked 的 blockquote 渲染器接管 GitHub 那套语法，配色直接借代码高亮的令牌。
 ---
 

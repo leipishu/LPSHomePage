@@ -2,6 +2,7 @@
 title: 做一张 GitHub 贡献图
 date: 2026-11-27
 tags: [CSS, 前端]
+cover: /covers/contribution-graph.jpg
 summary: 数据从哪来、怎么切成周、网格怎么写——以及那个把格子横着拉开 6px 的坑。
 ---
 

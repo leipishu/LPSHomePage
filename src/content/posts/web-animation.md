@@ -2,6 +2,7 @@
 title: 用 WAAPI 编排一段循环动效
 date: 2026-11-27
 tags: [前端, 动效]
+cover: /covers/web-animation.jpg
 summary: 三段动画轮流播放，每段要串行、要能打断、要尊重系统的减少动效设置。
 ---
 

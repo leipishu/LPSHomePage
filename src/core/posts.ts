@@ -1,9 +1,11 @@
 import {
   readingMinutes,
+  wordCount,
   slugifyHeading,
   splitFrontmatter,
   toPlain,
 } from './frontmatter'
+import { asset } from './env'
 import { renderMarkdown } from './markdown'
 
 export interface TocItem {
@@ -18,10 +20,14 @@ export interface Post {
   date: string
   tags: string[]
   summary: string
+  /** 封面地址；没写就用渐变占位 */
+  cover: string
   html: string
   toc: TocItem[]
   plain: string
   minutes: number
+  /** 字数：中日韩按字算，其余按词算 */
+  words: number
 }
 
 /** 给 h2 / h3 加锚点，同时收集成目录 */
@@ -64,10 +70,12 @@ const posts: Post[] = Object.entries(modules)
       date: String(data.date ?? '1970-01-01'),
       tags: Array.isArray(data.tags) ? data.tags : [],
       summary: String(data.summary ?? ''),
+      cover: data.cover ? asset(String(data.cover)) : '',
       html,
       toc,
       plain: toPlain(body),
       minutes: readingMinutes(body),
+      words: wordCount(body),
     }
   })
   .filter((post): post is Post => post !== null)

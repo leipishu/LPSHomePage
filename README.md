@@ -29,6 +29,8 @@
 - **标签页** —— `/tags` 是词云（字号跟文章数走），`/tags/<标签>` 单页列出该标签下的文章
 - **相关文章** —— 按标签重叠度排序，自动排除上下篇
 - **标题锚点** —— h2/h3 的 id 由标题文字生成，悬浮出现 `#` 可复制段落链接；目录跟随滚动高亮
+- **文章封面** —— frontmatter 写 `cover: /covers/<slug>.jpg`；没写就用 slug 生成一个稳定的深色渐变 + 钢笔图标。文章页顶部是横穿整屏的横幅：封面放大做毛玻璃底，左侧标题/摘要/时间/阅读时长/字数/标签，右侧一张白框微倾的清晰封面
+- **封面缓存** —— 进站就把所有封面取成 blob 存在内存里，站内跳转不重复请求；封面构建前压到 1280px / quality 78，七张合计不到 300KB
 - **图片灯箱** —— 正文图片点击放大，Esc 或点击空白关闭
 - **草稿** —— frontmatter 写 `draft: true`，构建时排除，开发时仍可见
 - **RSS / sitemap / 静态 meta** —— 构建期生成 `feed.xml`（文章）、`notes.xml`（动态，单独一份，避免刷屏）、`sitemap.xml`、`robots.txt`，并给每条路由写一份带 OG、canonical、JSON-LD 的 HTML
@@ -72,6 +74,7 @@ src/
 ├── core/
 │   ├── site.ts             config.json 读取与类型
 │   ├── posts.ts            glob + 目录 + 搜索 + 相关文章
+│   ├── covers.ts           封面预加载与内存缓存
 │   ├── frontmatter.ts      frontmatter 解析（构建脚本也用）
 │   ├── gallery.ts          相册：JSON 元数据 + 本地/远程照片
 │   ├── notes.ts            短动态：解析 + 渲染

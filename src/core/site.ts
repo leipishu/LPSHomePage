@@ -118,6 +118,7 @@ export interface CopyConfig {
     tags: string
     toc: string
     minutes: string
+    words: string
     newer: string
     older: string
     notFoundTitle: string

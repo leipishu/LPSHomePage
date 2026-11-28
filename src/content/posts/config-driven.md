@@ -2,6 +2,7 @@
 title: 把界面文案抽进配置文件
 date: 2026-11-27
 tags: [前端, 工程]
+cover: /covers/config-driven.jpg
 summary: 改一句话要翻十个组件，是内容站最常见的摩擦。这次把它一次性解决掉。
 ---
 

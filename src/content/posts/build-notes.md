@@ -2,6 +2,7 @@
 title: 建站心得
 date: 2026-11-27
 tags: [前端, 复盘]
+cover: /covers/build-notes.jpg
 summary: 从终端风格主页推倒重来做成博客，中间翻过的车、绕过的路，以及几个现在还在用的判断。
 ---
 

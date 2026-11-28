@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
+import { coverUrl, gradientFor } from '@/core/covers'
 import { findPost, formatDate, neighbors, relatedPosts, shortDate } from '@/core/posts'
 import { href, navigate, route } from '@/core/router'
 import { copy, fill } from '@/core/site'
@@ -15,6 +16,14 @@ const related = computed(() => {
   return relatedPosts(route.value.slug, 5)
     .filter((item) => !skip.has(item.slug))
     .slice(0, 3)
+})
+
+/** 横幅背景：有封面就用封面放大模糊，没有就用渐变 */
+const heroBg = computed(() => {
+  const current = post.value
+  if (!current) return {}
+  if (current.cover) return { backgroundImage: `url("${coverUrl(current.cover)}")` }
+  return { background: gradientFor(current.slug) }
 })
 
 const progress = ref(0)
@@ -68,16 +77,29 @@ function toHeading(id: string): void {
   <div v-if="post" class="post-page">
     <div class="read-progress" :style="{ '--p': progress }" aria-hidden="true" />
 
-    <div class="post-grid">
-      <aside v-reveal class="post-aside">
-        <div class="card">
-          <p class="card-label">{{ text.post.reading }}</p>
-          <p class="card-value">{{ fill(text.post.minutes, { n: post.minutes }) }}</p>
-        </div>
+    <header class="post-hero">
+      <div class="post-hero-bg" :style="heroBg" aria-hidden="true" />
 
-        <div v-if="post.tags.length" class="card">
-          <p class="card-label">{{ text.post.tags }}</p>
-          <div class="card-tags">
+      <div class="post-hero-inner">
+        <div class="post-hero-text">
+          <a class="back-link" :href="href('/posts')" @click.prevent="navigate('/posts')">
+            <Icon name="arrow-left" :size="12" />
+            {{ text.post.back }}
+          </a>
+
+          <p class="post-hero-meta">
+            <span>{{ formatDate(post.date) }}</span>
+            <span class="dot" aria-hidden="true">·</span>
+            <span>{{ fill(text.post.minutes, { n: post.minutes }) }}</span>
+            <span class="dot" aria-hidden="true">·</span>
+            <span>{{ fill(text.post.words, { n: post.words }) }}</span>
+          </p>
+
+          <h1 class="post-hero-title">{{ post.title }}</h1>
+
+          <p v-if="post.summary" class="post-hero-summary">{{ post.summary }}</p>
+
+          <div v-if="post.tags.length" class="post-hero-tags">
             <button
               v-for="tag in post.tags"
               :key="tag"
@@ -90,6 +112,24 @@ function toHeading(id: string): void {
           </div>
         </div>
 
+        <div class="post-hero-frame">
+          <img
+            v-if="post.cover"
+            :src="coverUrl(post.cover)"
+            :alt="post.title"
+            fetchpriority="high"
+            decoding="async"
+          >
+          <div v-else class="post-hero-art" :style="{ background: gradientFor(post.slug) }">
+            <Icon name="pen-nib" :size="64" />
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="post-body">
+    <div class="post-grid">
+      <aside v-reveal class="post-aside">
         <nav v-if="post.toc.length" class="card toc" :aria-label="text.post.toc">
           <p class="card-label">{{ text.post.toc }}</p>
           <button
@@ -106,34 +146,6 @@ function toHeading(id: string): void {
       </aside>
 
       <div class="post-main">
-        <a class="back-link" :href="href('/posts')" @click.prevent="navigate('/posts')">
-          <Icon name="arrow-left" :size="12" />
-          {{ text.post.back }}
-        </a>
-
-        <header v-reveal class="post-head">
-          <h1>{{ post.title }}</h1>
-          <div class="post-meta">
-            <span class="meta-item">{{ formatDate(post.date) }}</span>
-            <span class="meta-item">
-              <Icon name="clock" :size="12" />
-              {{ fill(text.post.minutes, { n: post.minutes }) }}
-            </span>
-            <span v-if="post.tags.length" class="meta-item">
-              <Icon name="tag" :size="12" />
-              <button
-                v-for="tag in post.tags"
-                :key="tag"
-                class="tag-link"
-                type="button"
-                @click="goTag(tag)"
-              >
-                {{ tag }}
-              </button>
-            </span>
-          </div>
-        </header>
-
         <div class="prose" v-html="post.html" />
 
         <p class="post-license">
@@ -185,6 +197,7 @@ function toHeading(id: string): void {
           </a>
         </nav>
       </div>
+    </div>
     </div>
   </div>
 

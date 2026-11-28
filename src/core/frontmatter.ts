@@ -43,6 +43,14 @@ export function toPlain(body: string): string {
     .trim()
 }
 
+/** 字数：中日韩按字算，西文按词算 */
+export function wordCount(body: string): number {
+  const text = toPlain(body)
+  const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length
+  const words = (text.match(/[A-Za-z0-9_]+/g) ?? []).length
+  return cjk + words
+}
+
 export function readingMinutes(body: string): number {
   const text = toPlain(body)
   const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length

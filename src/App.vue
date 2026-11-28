@@ -18,11 +18,15 @@ import TagsView from './views/TagsView.vue'
 import { hideBoot } from './core/boot'
 import { installCodeCopy, labelCodeButtons } from './core/code-copy'
 import { loadContributions } from './core/contributions'
+import { warmCovers } from './core/covers'
 import { findAlbum } from './core/gallery'
-import { findPost } from './core/posts'
+import { allPosts, findPost } from './core/posts'
 import { initRouter, route } from './core/router'
 import { copy, loadSite, siteState } from './core/site'
 import { initTheme } from './core/theme'
+
+// 进站就把封面拉下来，列表和文章页都不用等
+warmCovers(allPosts().map((post) => post.cover))
 
 const ready = ref(false)
 const error = ref('')

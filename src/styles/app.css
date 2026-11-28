@@ -1617,9 +1617,139 @@ html[data-theme='light'] .wm-text path {
 }
 
 .post-page {
+  position: relative;
+}
+
+.post-body {
   max-width: 1080px;
   margin: 0 auto;
-  padding: clamp(36px, 5vw, 64px) var(--gutter) clamp(64px, 10vw, 120px);
+  padding: clamp(32px, 4.4vw, 56px) var(--gutter) clamp(64px, 10vw, 120px);
+}
+
+/* ── 文章横幅：封面放大做毛玻璃底，右侧一张带框的清晰封面 ── */
+
+.post-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.post-hero-bg {
+  position: absolute;
+  inset: -16%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(48px) saturate(140%);
+  transform: scale(1.04);
+}
+
+.post-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--bg) 86%, transparent) 34%,
+      color-mix(in srgb, var(--bg) 24%, transparent) 78%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg) 10%, transparent),
+      color-mix(in srgb, var(--bg) 80%, transparent)
+    );
+}
+
+.post-hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(44px, 6vw, 78px) var(--gutter) clamp(44px, 6vw, 72px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(28px, 5vw, 64px);
+}
+
+.post-hero-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.post-hero-title {
+  margin-top: 14px;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.post-hero-summary {
+  margin-top: 18px;
+  max-width: 52ch;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+.post-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 24px;
+}
+
+/* 画框：白边、微倾斜，hover 回正一点 */
+.post-hero-frame {
+  flex-shrink: 0;
+  width: clamp(240px, 30vw, 392px);
+  padding: 9px;
+  border-radius: 16px;
+  background: #fdfdfd;
+  transform: rotate(2.4deg);
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.65);
+  transition: transform 0.45s var(--ease);
+}
+
+.post-hero-frame:hover {
+  transform: rotate(1deg);
+}
+
+.post-hero-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 9px;
+}
+
+.post-hero-art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1280 / 672;
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+@media (max-width: 860px) {
+  .post-hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .post-hero-frame {
+    width: min(360px, 86%);
+  }
 }
 
 .post-grid {
@@ -2739,8 +2869,16 @@ html[data-theme='light'] .dlg-scrim {
     margin-top: 28px;
   }
 
-  .post-main > .post-nav {
+  .post-main > .post-license {
     order: 5;
+  }
+
+  .post-main > .post-related {
+    order: 6;
+  }
+
+  .post-main > .post-nav {
+    order: 7;
   }
 
   .hero-inner {
