@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Icon from '@/components/Icon.vue'
 import PostList from '@/components/PostList.vue'
+import { layoutCloud, type CloudPlaced } from '@/core/cloud'
 import { allTags, postsByTag } from '@/core/posts'
 import { href, navigate, route } from '@/core/router'
 import { copy, fill } from '@/core/site'
@@ -12,28 +13,86 @@ const tags = allTags()
 const current = computed(() => route.value.tag ?? '')
 const list = computed(() => (current.value ? postsByTag(current.value) : []))
 
-/** 词云：文章多的标签更大、更亮，并做一点错落 */
+/* ── 词云 ─────────────────────────────────────────────── */
+
+const SIZE_MIN = 17
+const SIZE_MAX = 46
+const canvas = ref<HTMLElement | null>(null)
+const placed = ref<(CloudPlaced & { size: number; count: number })[]>([])
+let observer: ResizeObserver | null = null
+
 const maxCount = computed(() => Math.max(1, ...tags.map((item) => item.count)))
 
 function ratio(count: number): number {
   return maxCount.value <= 1 ? 1 : (count - 1) / (maxCount.value - 1)
 }
 
-function weight(count: number): number {
-  return 1.35 + ratio(count) * 1.15
-}
-
-/** 由标签名算出的稳定偏移，避免每次渲染位置都在跳 */
-function drift(tag: string): number {
-  let h = 0
-  for (let i = 0; i < tag.length; i += 1) h = (h * 31 + tag.charCodeAt(i)) | 0
-  return (Math.abs(h) % 15) - 7
+function fontSize(count: number): number {
+  return Math.round(SIZE_MIN + ratio(count) * (SIZE_MAX - SIZE_MIN))
 }
 
 function tone(count: number): string {
-  const pct = Math.round(45 + ratio(count) * 55)
-  return `color-mix(in srgb, var(--fg) ${pct}%, var(--muted))`
+  return `color-mix(in srgb, var(--fg) ${Math.round(40 + ratio(count) * 60)}%, var(--muted))`
 }
+
+/** 用临时节点量出这个词在指定字号下的宽高 */
+function measure(value: string, size: number): { width: number; height: number } {
+  const probe = document.createElement('span')
+  probe.textContent = value
+  probe.style.cssText = [
+    'position:absolute',
+    'visibility:hidden',
+    'white-space:nowrap',
+    'pointer-events:none',
+    `font-size:${size}px`,
+    'font-weight:500',
+    'letter-spacing:-0.015em',
+    'font-family:var(--sans)',
+  ].join(';')
+  document.body.appendChild(probe)
+  const rect = probe.getBoundingClientRect()
+  probe.remove()
+  return { width: Math.ceil(rect.width), height: Math.ceil(rect.height) }
+}
+
+function build(): void {
+  const el = canvas.value
+  if (!el) return
+  const width = el.clientWidth
+  const height = el.clientHeight
+  if (!width || !height) return
+
+  const inputs = tags.map((item) => {
+    const size = fontSize(item.count)
+    const box = measure(item.tag, size)
+    return {
+      key: item.tag,
+      // 计数是上标，横排时多占一点宽度
+      width: box.width + Math.round(size * 0.34),
+      height: box.height,
+      weight: item.count,
+      size,
+      count: item.count,
+    }
+  })
+
+  placed.value = layoutCloud(inputs, width, height, 8)
+}
+
+onMounted(() => {
+  build()
+  if (typeof ResizeObserver !== 'undefined' && canvas.value) {
+    observer = new ResizeObserver(() => build())
+    observer.observe(canvas.value)
+  }
+})
+
+onUnmounted(() => observer?.disconnect())
+
+// 从标签详情切回来时重新排一遍
+watch(current, () => {
+  if (!current.value) requestAnimationFrame(build)
+})
 </script>
 
 <template>
@@ -64,20 +123,22 @@ function tone(count: number): string {
       <h1>{{ text.tags.title }}</h1>
       <p class="list-lede">{{ fill(text.tags.indexLede, { n: tags.length }) }}</p>
 
-      <div class="tag-cloud">
+      <div ref="canvas" class="cloud-canvas">
         <a
-          v-for="item in tags"
-          :key="item.tag"
+          v-for="word in placed"
+          :key="word.key"
           class="cloud-word"
+          :class="{ 'is-vertical': word.vertical }"
           :style="{
-            fontSize: `${weight(item.count).toFixed(2)}rem`,
-            transform: `translateY(${drift(item.tag)}px)`,
-            color: tone(item.count),
+            left: `${word.x}px`,
+            top: `${word.y}px`,
+            fontSize: `${word.size}px`,
+            color: tone(word.count),
           }"
-          :href="href(`/tags/${encodeURIComponent(item.tag)}`)"
-          @click.prevent="navigate(`/tags/${encodeURIComponent(item.tag)}`)"
+          :href="href(`/tags/${encodeURIComponent(word.key)}`)"
+          @click.prevent="navigate(`/tags/${encodeURIComponent(word.key)}`)"
         >
-          {{ item.tag }}<span class="cloud-count">{{ item.count }}</span>
+          {{ word.key }}<span class="cloud-count">{{ word.count }}</span>
         </a>
       </div>
     </div>
