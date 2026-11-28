@@ -79,6 +79,7 @@ src/
 │   ├── Icon.vue / icons.ts 内联图标（Font Awesome + Simple Icons）
 │   ├── ContextMenu.vue     自定义右键菜单
 │   ├── ContributionGraph.vue
+│   ├── SkillGrid.vue       技能卡片 + 悬浮详情
 │   ├── PostList.vue
 │   └── BackToTop.vue
 ├── views/                  Home / Posts / Post / About / NotFound
@@ -133,7 +134,8 @@ summary: 一句话摘要，会出现在列表里。
 | `profile` | 名字、handle、头像、职位、首屏一句话、首页用的短介绍、GitHub 用户名、仓库地址 |
 | `copy` | 全部界面文案：导航、按钮、各页标题与说明、空状态、右键菜单、搜索弹层、贡献图、页脚 |
 | `social` | 关于页与首页的链接列表 |
-| `skills` | 技能分组，每组 `{ group, items: [{ name, note }] }` |
+| `skills` | 技能分组，每组 `{ group, icon, items }`；每项可带 `icon`、`detail`、`projects`（仓库名）、`tags`（关联文章） |
+| `repos` | 仓库清单 `{ name, url, desc, lang }`，技能卡片按名字引用 |
 
 `copy` 里带 `{n}`、`{date}`、`{year}`、`{name}` 的地方是占位符，渲染时替换，比如：
 

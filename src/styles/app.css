@@ -561,56 +561,152 @@ img {
 
 /* ── 技能 ──────────────────────────────────────────────── */
 
-.skills {
+.skill-cards {
   display: flex;
-  flex-direction: column;
-  gap: clamp(16px, 2.2vw, 26px);
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.skill-group {
+.skill-card {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 0 clamp(14px, 2.4vw, 36px);
-  align-items: start;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  color: var(--fg-2);
+  transition: border-color 0.2s ease, background-color 0.2s ease,
+    color 0.2s ease, transform 0.2s var(--ease);
 }
 
-.skill-group-name {
+.skill-card:hover,
+.skill-card.is-active {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.skill-card-fallback {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* 悬浮详情 */
+.skill-pop {
+  position: fixed;
+  z-index: 70;
+  width: 320px;
+  transform: translateX(-50%);
+  padding: 16px 18px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: popIn 0.16s ease-out;
+}
+
+.skill-pop.is-above {
+  transform: translate(-50%, -100%);
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.skill-pop-head {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  padding-top: 9px;
-  font-size: 0.8125rem;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.skill-pop-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--accent);
+}
+
+.skill-pop-name {
+  font-size: 0.875rem;
   font-weight: 500;
+}
+
+.skill-pop-note {
+  font-size: 0.75rem;
   color: var(--muted);
 }
 
-.skill-group-name .icon {
-  flex-shrink: 0;
-  opacity: 0.85;
-}
-
-.skill-list {
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.skill-name {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 500;
-}
-
-.skill-name .icon {
-  flex-shrink: 0;
+.skill-pop-detail {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  line-height: 1.7;
   color: var(--fg-2);
-  opacity: 0.8;
-  transition: color 0.2s ease, opacity 0.2s ease;
 }
 
-.skill-item:hover .skill-name .icon {
+.skill-pop-label {
+  margin-top: 14px;
+  margin-bottom: 4px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.skill-pop-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.skill-pop-list a,
+.skill-pop-post {
+  display: block;
+  width: 100%;
+  padding: 5px 0;
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--fg);
+  transition: color 0.18s ease;
+}
+
+.skill-pop-list a:hover,
+.skill-pop-post:hover {
   color: var(--accent);
-  opacity: 1;
+}
+
+.skill-pop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.skill-pop-link .icon {
+  opacity: 0.55;
+}
+
+.skill-pop-sub {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.skill-pop-post {
+  font-family: inherit;
 }
 
 .skill-item {
@@ -1971,13 +2067,15 @@ html[data-theme='light'] .dlg-scrim {
     max-width: 44ch;
   }
 
-  .skill-group {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+  .skill-card {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
   }
 
-  .skill-group-name {
-    padding-top: 0;
+  /* 窄屏没有 hover，详情改由点击触发，宽度跟着视口走 */
+  .skill-pop {
+    width: min(320px, calc(100vw - 32px));
   }
 
   .about-grid {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import ContributionGraph from '@/components/ContributionGraph.vue'
-import Icon from '@/components/Icon.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import PostList from '@/components/PostList.vue'
+import SkillGrid from '@/components/SkillGrid.vue'
 import Wordmark from '@/components/Wordmark.vue'
 import { contributions } from '@/core/contributions'
 import { allPosts } from '@/core/posts'
@@ -13,7 +13,7 @@ import { fill, site } from '@/core/site'
 const config = site()
 const text = config.copy
 const profile = config.profile
-const skills = config.skills
+const flatSkills = config.skills.flatMap((group) => group.items)
 const social = config.social
 const posts = allPosts()
 
@@ -98,31 +98,6 @@ const totalContrib = computed(() => contributions.value?.total)
     </section>
 
     <div class="page">
-      <section id="skills" class="section">
-        <div class="section-head">
-          <h2 v-reveal>{{ text.home.skillsTitle }}</h2>
-          <p v-reveal="60" class="section-note">{{ text.home.skillsNote }}</p>
-        </div>
-
-        <div class="skills">
-          <div v-for="(group, gi) in skills" :key="group.group" v-reveal="gi * 90" class="skill-group">
-            <h3 class="skill-group-name">
-              <Icon v-if="group.icon" :name="group.icon" :size="13" />
-              {{ group.group }}
-            </h3>
-            <ul class="skill-list">
-              <li v-for="item in group.items" :key="item.name" class="skill-item">
-                <span class="skill-name">
-                  <Icon v-if="item.icon" :name="item.icon" :size="14" />
-                  {{ item.name }}
-                </span>
-                <span class="skill-note">{{ item.note }}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
       <section class="section">
         <div class="section-head">
           <h2 v-reveal>{{ text.home.postsTitle }}</h2>
@@ -133,6 +108,16 @@ const totalContrib = computed(() => contributions.value?.total)
 
         <PostList v-if="latest.length" v-reveal :posts="latest" />
         <p v-else class="empty">{{ text.home.postsEmpty }}</p>
+      </section>
+
+      <section id="skills" class="section">
+        <div class="section-head">
+          <h2 v-reveal>{{ text.home.skillsTitle }}</h2>
+          <p v-reveal="60" class="section-note">{{ text.home.skillsNote }}</p>
+        </div>
+        <div v-reveal>
+          <SkillGrid :items="flatSkills" :repos="config.repos ?? []" />
+        </div>
       </section>
 
       <section class="section">

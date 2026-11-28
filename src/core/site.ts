@@ -11,6 +11,19 @@ export interface SkillItem {
   note: string
   /** 图标名，对应 components/icons.ts 里的键 */
   icon?: string
+  /** 悬浮卡片里显示的长描述 */
+  detail?: string
+  /** 关联的仓库名，对应 config.repos */
+  projects?: string[]
+  /** 关联文章用的标签，命中任意一个就列出来 */
+  tags?: string[]
+}
+
+export interface RepoItem {
+  name: string
+  url: string
+  desc: string
+  lang?: string
 }
 
 export interface SkillGroup {
@@ -125,6 +138,7 @@ export interface SiteConfig {
   copy: CopyConfig
   social: SocialItem[]
   skills: SkillGroup[]
+  repos?: RepoItem[]
 }
 
 /** 把 `{n}` 这类占位符换成实际值 */
