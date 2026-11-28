@@ -832,6 +832,20 @@ html[data-theme='light'] .wm-text path {
   transition: color 0.22s ease;
 }
 
+/* 多色品牌图标：默认压成灰阶，悬浮/聚焦/点开时还原官方配色 */
+.skill-card .icon-brand {
+  filter: grayscale(1) brightness(1.75);
+  opacity: 0.45;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.skill-card:hover .icon-brand,
+.skill-card:focus-visible .icon-brand,
+.skill-card.is-active .icon-brand {
+  filter: none;
+  opacity: 1;
+}
+
 /* 悬浮 / 键盘聚焦 / 点开时显示品牌色，没配色的保持原样 */
 .skill-card:hover .icon,
 .skill-card:focus-visible .icon,

@@ -198,7 +198,6 @@
         {
           "name": "Java",
           "icon": "java",
-          "color": "#f89820",
           "note": "模组开发主力，JVM 调优与字节码",
           "detail": "模组开发主力。在 Minecraft 生态里写服务端逻辑、GUI 和网络包，熟悉 mixin 字节码改写和多版本 Gradle 构建。",
           "projects": [
@@ -215,7 +214,6 @@
         {
           "name": "Rust",
           "icon": "rust",
-          "color": "#dea584",
           "note": "命令行工具、需要性能的部分",
           "detail": "命令行工具和需要性能的部分。在美西螈启动器（AXL）里参与开发，偏好启动速度和输出可读性。",
           "projects": [
@@ -226,7 +224,6 @@
         {
           "name": "Python",
           "icon": "python",
-          "color": "#4b8bbe",
           "note": "脚本、数据处理、自动化",
           "detail": "日常项目里写脚本：数据整理、批处理、把重复的手工步骤自动化。不追框架，够用就行。",
           "projects": [],
@@ -235,7 +232,6 @@
         {
           "name": "TypeScript",
           "icon": "typescript",
-          "color": "#3178c6",
           "note": "类型设计、工具链",
           "detail": "类型设计和工具链。这个站点是 TS + Vue 手写的；AXL 的前端也是 TS。",
           "projects": [
@@ -256,7 +252,6 @@
         {
           "name": "Vue",
           "icon": "vuedotjs",
-          "color": "#42b883",
           "note": "组合式 API、组件与状态设计",
           "detail": "组合式 API、组件拆分和状态设计。站点里的动效编排、右键菜单、搜索弹层都是自己写的，没有用组件库。",
           "projects": [
@@ -270,7 +265,6 @@
         {
           "name": "Vite",
           "icon": "vite",
-          "color": "#8b8dff",
           "note": "构建配置、插件、开发体验",
           "detail": "构建配置、插件和开发体验。用 import.meta.glob 把 Markdown 和图标在构建期读进来，运行时零请求。",
           "projects": [
