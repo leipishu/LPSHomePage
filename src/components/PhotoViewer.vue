@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Icon from '@/components/Icon.vue'
 import type { Photo } from '@/core/gallery'
+import { loadPhotoBlob, photoSrc, prefetchPhoto } from '@/core/photo-cache'
 
 /**
  * 相册的看图器：左边是图，右边是信息（标题、说明、时间、尺寸、原图链接）。
@@ -57,6 +58,14 @@ const dir = ref<'next' | 'prev' | ''>('')
 /** 图片实际像素尺寸，加载完才知道 */
 const dims = ref('')
 
+/** 实际交给 <img> 的地址：命中缓存是 blob URL，否则是原地址 */
+const shownSrc = ref('')
+/** 上一个 blob URL，等新图渲染完再释放 */
+let lastUrl = ''
+let pendingRevoke = ''
+/** 快速翻页时丢弃过期的解析结果 */
+let token = 0
+
 /** 远程图下载中，按钮换成「下载中…」 */
 const busy = ref(false)
 
@@ -64,6 +73,39 @@ function onLoad(event: Event): void {
   const img = event.target as HTMLImageElement
   loading.value = false
   if (img.naturalWidth) dims.value = `${img.naturalWidth} × ${img.naturalHeight}`
+
+  if (pendingRevoke) {
+    URL.revokeObjectURL(pendingRevoke)
+    pendingRevoke = ''
+  }
+
+  // 图已经进 HTTP 缓存，搬进 Cache Storage 不产生第二次请求；
+  // 顺手把下一张也备好，翻页不用等。
+  const list = props.photos
+  if (list.length < 2) {
+    void prefetchPhoto(photo.value.src)
+    return
+  }
+  void prefetchPhoto(photo.value.src)
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (!connection?.saveData) {
+    void prefetchPhoto(list[(props.index + 1) % list.length].src)
+  }
+}
+
+/** 解析出可用的图片地址；命中缓存几乎瞬间返回 */
+async function show(src: string): Promise<void> {
+  const mine = ++token
+  const url = await photoSrc(src)
+
+  if (mine !== token) {
+    if (url.startsWith('blob:')) URL.revokeObjectURL(url)
+    return
+  }
+
+  if (lastUrl.startsWith('blob:')) pendingRevoke = lastUrl
+  lastUrl = url
+  shownSrc.value = url
 }
 
 watch(
@@ -73,7 +115,11 @@ watch(
     loading.value = true
     dims.value = ''
     busy.value = false
+    shownSrc.value = ''
+    const target = props.photos[value]
+    if (target) void show(target.src)
   },
+  { immediate: true },
 )
 
 function step(delta: number): void {
@@ -95,9 +141,8 @@ async function onDownload(event: MouseEvent): Promise<void> {
   busy.value = true
 
   try {
-    const res = await fetch(current.src, { mode: 'cors' })
-    if (!res.ok) throw new Error(String(res.status))
-    const blob = await res.blob()
+    const blob = await loadPhotoBlob(current.src)
+    if (!blob) throw new Error('no blob')
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
@@ -126,7 +171,17 @@ watch(
   (value) => {
     document.body.style.overflow = value ? 'hidden' : ''
     // 关掉时清掉方向，下次打开只播放大动画，不再带翻页的横移
-    if (!value) dir.value = ''
+    if (!value) {
+      dir.value = ''
+      // 等退场动画放完再释放，否则图会先变白
+      const at = token
+      window.setTimeout(() => {
+        if (token !== at) return
+        if (lastUrl.startsWith('blob:')) URL.revokeObjectURL(lastUrl)
+        lastUrl = ''
+        shownSrc.value = ''
+      }, 400)
+    }
   },
   { immediate: true },
 )
@@ -152,8 +207,9 @@ onUnmounted(() => {
         <div class="viewer-stage">
           <div v-if="loading" class="viewer-spinner" aria-hidden="true" />
           <img
-            :key="photo.src"
-            :src="photo.src"
+            v-if="shownSrc"
+            :key="shownSrc"
+            :src="shownSrc"
             :alt="photo.caption"
             :class="{
               'is-loaded': !loading,
