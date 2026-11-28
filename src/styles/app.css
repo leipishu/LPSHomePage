@@ -2361,6 +2361,11 @@ html[data-theme='light'] .wm-text path {
   padding: clamp(44px, 7vw, 88px) var(--gutter) clamp(64px, 10vw, 120px);
 }
 
+/* 关于页正文宽度和文章页保持一致 */
+.list-page.about-page {
+  max-width: 1320px;
+}
+
 .about-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;

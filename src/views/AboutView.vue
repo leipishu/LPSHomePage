@@ -23,7 +23,7 @@ function host(url: string): string {
 </script>
 
 <template>
-  <div class="list-page">
+  <div class="list-page about-page">
     <div class="about-grid">
       <div class="about-main">
         <div class="about-head">
