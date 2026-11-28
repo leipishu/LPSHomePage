@@ -1,4 +1,4 @@
-# [雷劈树 · leipishu](https://home.leipishu.com)
+# [雷劈树 · leipishu](https://www.leipishu.com)
 
 个人主页 + 博客。Vue 3 + TypeScript + Vite，没有 UI 框架，没有后端，没有统计脚本。
 
