@@ -150,28 +150,28 @@
           "name": "Rust",
           "icon": "rust",
           "note": "命令行工具、需要性能的部分",
-          "detail": "命令行工具和需要性能的部分。用 Tauri 参与美西螈启动器（AXL）的开发，偏好启动速度和输出可读性。",
-          "projects": [],
+          "detail": "命令行工具和需要性能的部分。在美西螈启动器（AXL）里参与开发，偏好启动速度和输出可读性。",
+          "projects": [
+            "Axolotl"
+          ],
           "tags": []
         },
         {
           "name": "Python",
           "icon": "python",
           "note": "脚本、数据处理、自动化",
-          "detail": "脚本、数据处理和自动化。写过 Hexo 配置编辑器和几个小工具，最近在做一个 2D 横版游戏的 Python 版本。",
-          "projects": [
-            "Superkilrio-II",
-            "LExo"
-          ],
+          "detail": "日常项目里写脚本：数据整理、批处理、把重复的手工步骤自动化。不追框架，够用就行。",
+          "projects": [],
           "tags": []
         },
         {
           "name": "TypeScript",
           "icon": "typescript",
           "note": "类型设计、工具链",
-          "detail": "类型设计和工具链。这个站点就是 TS + Vue 手写的，包括内容层、路由和构建脚本。",
+          "detail": "类型设计和工具链。这个站点是 TS + Vue 手写的；AXL 的前端也是 TS。",
           "projects": [
-            "LPSHomePage"
+            "LPSHomePage",
+            "Axolotl"
           ],
           "tags": [
             "前端",
@@ -253,6 +253,12 @@
   ],
   "repos": [
     {
+      "name": "Axolotl",
+      "url": "https://github.com/Axolotl-Launcher/Axolotl",
+      "desc": "开源跨平台的 Minecraft 启动器（美西螈 / AXL）",
+      "lang": "Rust"
+    },
+    {
       "name": "PvPocket",
       "url": "https://github.com/leipishu/PvPocket",
       "desc": "服务器内快速开局的沙盒 PVP 模组",
@@ -287,18 +293,6 @@
       "url": "https://github.com/leipishu/ServerWebsiteNew",
       "desc": "Minecraft 服务器官网，VitePress 搭的",
       "lang": "CSS"
-    },
-    {
-      "name": "Superkilrio-II",
-      "url": "https://github.com/leipishu/Superkilrio-II",
-      "desc": "Python 写的 2D 横版小游戏",
-      "lang": "Python"
-    },
-    {
-      "name": "LExo",
-      "url": "https://github.com/leipishu/LExo",
-      "desc": "Hexo 博客配置与主题编辑器",
-      "lang": "Python"
     }
   ]
 }

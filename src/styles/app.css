@@ -564,16 +564,17 @@ img {
 .skill-cards {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  justify-content: center;
+  gap: 12px;
 }
 
 .skill-card {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 82px;
+  height: 82px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 18px;
   background: color-mix(in srgb, var(--fg) 3%, transparent);
   color: var(--fg-2);
   transition: border-color 0.2s ease, background-color 0.2s ease,
@@ -2068,9 +2069,9 @@ html[data-theme='light'] .dlg-scrim {
   }
 
   .skill-card {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
   }
 
   /* 窄屏没有 hover，详情改由点击触发，宽度跟着视口走 */

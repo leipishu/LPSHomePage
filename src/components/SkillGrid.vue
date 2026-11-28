@@ -130,7 +130,7 @@ onUnmounted(() => {
       @blur="hide"
       @click="toggle($event, i)"
     >
-      <Icon v-if="card.item.icon" :name="card.item.icon" :size="22" />
+      <Icon v-if="card.item.icon" :name="card.item.icon" :size="28" />
       <span v-else class="skill-card-fallback">{{ card.item.name.slice(0, 1) }}</span>
     </button>
   </div>
