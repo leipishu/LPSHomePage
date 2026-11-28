@@ -10,6 +10,7 @@ import HomeView from './views/HomeView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 import PostsView from './views/PostsView.vue'
 import PostView from './views/PostView.vue'
+import { hideBoot } from './core/boot'
 import { installCodeCopy, labelCodeButtons } from './core/code-copy'
 import { loadContributions } from './core/contributions'
 import { findPost } from './core/posts'
@@ -75,6 +76,8 @@ onMounted(async () => {
     void loadContributions()
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
+  } finally {
+    hideBoot()
   }
 })
 </script>

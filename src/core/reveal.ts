@@ -13,6 +13,10 @@ export const vReveal: Directive<RevealEl, number | undefined> = {
   mounted(el, binding) {
     if (prefersReducedMotion()) return
 
+    // 比视口高出一大截的块（比如长文章正文）不做入场动画。
+    // 这类元素的最大可见比例永远到不了阈值，加了 reveal 就一直是透明的。
+    if (el.getBoundingClientRect().height > window.innerHeight * 1.2) return
+
     el.classList.add('reveal')
     const delay = Number(binding.value ?? 0)
     if (delay) el.style.transitionDelay = `${delay}ms`
@@ -25,7 +29,7 @@ export const vReveal: Directive<RevealEl, number | undefined> = {
           io.disconnect()
         }
       },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0 },
     )
 
     io.observe(el)

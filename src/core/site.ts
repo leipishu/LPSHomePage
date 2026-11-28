@@ -129,7 +129,8 @@ export function fill(template: string, vars: Record<string, string | number>): s
 const state = reactive<{ data: SiteConfig | null }>({ data: null })
 
 export async function loadSite(url = `${import.meta.env.BASE_URL}config.json`): Promise<SiteConfig> {
-  const res = await fetch(url, { cache: 'no-cache' })
+  // 配置拉不到就别一直转圈，10 秒后按失败处理
+  const res = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(10000) })
   if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`)
   const data = (await res.json()) as SiteConfig
   state.data = data

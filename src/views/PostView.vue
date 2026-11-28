@@ -116,7 +116,7 @@ function toHeading(id: string): void {
           </div>
         </header>
 
-        <div v-reveal="80" class="prose" v-html="post.html" />
+        <div class="prose" v-html="post.html" />
 
         <nav v-if="near.prev || near.next" v-reveal class="post-nav" aria-label="上下篇">
           <a
