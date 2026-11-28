@@ -564,21 +564,29 @@ img {
 .skills {
   display: flex;
   flex-direction: column;
-  gap: clamp(26px, 3.6vw, 44px);
+  gap: clamp(16px, 2.2vw, 26px);
 }
 
 .skill-group {
   display: grid;
-  grid-template-columns: 148px minmax(0, 1fr);
-  gap: 0 clamp(16px, 3vw, 44px);
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 0 clamp(14px, 2.4vw, 36px);
   align-items: start;
 }
 
 .skill-group-name {
-  padding-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 9px;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
+}
+
+.skill-group-name .icon {
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .skill-list {
@@ -586,12 +594,31 @@ img {
   border-top: 1px solid var(--line);
 }
 
+.skill-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.skill-name .icon {
+  flex-shrink: 0;
+  color: var(--fg-2);
+  opacity: 0.8;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.skill-item:hover .skill-name .icon {
+  color: var(--accent);
+  opacity: 1;
+}
+
 .skill-item {
   display: grid;
-  grid-template-columns: minmax(120px, 220px) minmax(0, 1fr);
-  gap: 8px 24px;
+  grid-template-columns: minmax(110px, 200px) minmax(0, 1fr);
+  gap: 6px 22px;
   align-items: baseline;
-  padding: 13px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
 }
 
@@ -923,14 +950,45 @@ img {
 
 /* ── 文章页 ────────────────────────────────────────────── */
 
+.post-license {
+  margin: 34px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.post-license a {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.post-license a:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
 .read-progress {
   position: fixed;
-  top: var(--nav-h);
+  /* 贴视口顶边：导航是浮岛，挂在它下面会被圆角挡住，窄屏只剩左边一截 */
+  top: 0;
   left: 0;
   right: 0;
-  z-index: 55;
+  z-index: 58;
   height: 2px;
+  /* 轨道要可见，否则窄屏下只剩一小截黄线，看着像画错了 */
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+
+.read-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: var(--accent);
+  transform: scaleX(var(--p, 0));
   transform-origin: left center;
   will-change: transform;
 }

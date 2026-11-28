@@ -64,7 +64,11 @@
       "notFoundTitle": "找不到这篇文章",
       "notFoundLede": "链接可能已经失效。",
       "copyCode": "复制代码",
-      "copied": "已复制"
+      "copied": "已复制",
+      "licensePrefix": "除特别声明外，本文采用",
+      "licenseName": "CC BY-NC-SA 4.0",
+      "licenseSuffix": "许可协议发布",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
     },
 
     "about": {
@@ -137,47 +141,58 @@
   "skills": [
     {
       "group": "语言",
+      "icon": "terminal",
       "items": [
         {
           "name": "Java",
+          "icon": "java",
           "note": "模组开发主力，JVM 调优与字节码"
         },
         {
           "name": "Rust",
+          "icon": "rust",
           "note": "命令行工具、需要性能的部分"
         },
         {
           "name": "Python",
+          "icon": "python",
           "note": "脚本、数据处理、自动化"
         },
         {
           "name": "TypeScript",
+          "icon": "typescript",
           "note": "类型设计、工具链"
         }
       ]
     },
     {
       "group": "前端",
+      "icon": "paintbrush",
       "items": [
         {
           "name": "Vue",
+          "icon": "vuedotjs",
           "note": "组合式 API、组件与状态设计"
         },
         {
           "name": "Vite",
+          "icon": "vite",
           "note": "构建配置、插件、开发体验"
         },
         {
           "name": "前端工程",
+          "icon": "code",
           "note": "性能、无障碍、响应式版式"
         }
       ]
     },
     {
       "group": "游戏",
+      "icon": "gamepad",
       "items": [
         {
           "name": "Minecraft 模组",
+          "icon": "minecraft",
           "note": "NeoForge / Fabric，mixin 与自定义渲染"
         }
       ]

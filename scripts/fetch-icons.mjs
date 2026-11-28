@@ -23,6 +23,9 @@ const SOLID = [
   'arrow-up-right-from-square',
   'copy',
   'check',
+  'terminal',
+  'paintbrush',
+  'gamepad',
   'code',
   'user',
   'house',
@@ -30,7 +33,10 @@ const SOLID = [
   'xmark',
 ]
 
-const BRANDS = ['github']
+const BRANDS = ['github', 'java']
+
+/** Simple Icons 上的技术标志（CC0），Font Awesome 没有这几个 */
+const SIMPLE = ['rust', 'python', 'typescript', 'vite', 'vuedotjs']
 
 async function grab(style, name) {
   const res = await fetch(`${BASE}/${style}/${name}.svg`)
@@ -42,9 +48,29 @@ async function grab(style, name) {
   return { viewBox, d }
 }
 
+async function grabSimple(slug) {
+  const res = await fetch(`https://cdn.simpleicons.org/${slug}`)
+  if (!res.ok) throw new Error(`simple/${slug}: HTTP ${res.status}`)
+  const svg = await res.text()
+  const viewBox = /viewBox="([^"]+)"/.exec(svg)?.[1] ?? '0 0 24 24'
+  const d = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => m[1]).join(' ')
+  if (!d) throw new Error(`simple/${slug}: 没有解析到路径`)
+  return { viewBox, d }
+}
+
+/** 手绘：等轴立方体，给 Minecraft 模组用 */
+const CUSTOM = {
+  minecraft: {
+    viewBox: '0 0 24 24',
+    d: 'M12 2.4 21 7.2v9.6L12 21.6 3 16.8V7.2zM12 4.7 5.1 8.4l6.9 3.7 6.9-3.7zM4.8 10v5.9l6.4 3.4v-5.9zm14.4 0-6.4 3.4v5.9l6.4-3.4z',
+  },
+}
+
 const entries = []
 for (const name of SOLID) entries.push([name, await grab('solid', name)])
 for (const name of BRANDS) entries.push([name, await grab('brands', name)])
+for (const name of SIMPLE) entries.push([name, await grabSimple(name)])
+for (const [name, def] of Object.entries(CUSTOM)) entries.push([name, def])
 
 const body = entries
   .map(([name, { viewBox, d }]) => `  ${JSON.stringify(name)}: {\n    viewBox: '${viewBox}',\n    d: '${d}',\n  },`)
@@ -52,6 +78,7 @@ const body = entries
 
 const out = `// 由 scripts/fetch-icons.mjs 生成，请勿手改。
 // 图标来自 Font Awesome Free ${VERSION}（CC BY 4.0）https://fontawesome.com/license/free
+// 技术标志来自 Simple Icons（CC0）https://simpleicons.org；minecraft 为手绘
 
 export interface IconDef {
   viewBox: string

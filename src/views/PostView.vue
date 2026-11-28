@@ -48,7 +48,7 @@ function toHeading(id: string): void {
 
 <template>
   <div v-if="post" class="post-page">
-    <div class="read-progress" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true" />
+    <div class="read-progress" :style="{ '--p': progress }" aria-hidden="true" />
 
     <div class="post-grid">
       <aside v-reveal class="post-aside">
@@ -117,6 +117,14 @@ function toHeading(id: string): void {
         </header>
 
         <div class="prose" v-html="post.html" />
+
+        <p class="post-license">
+          {{ text.post.licensePrefix }}
+          <a :href="text.post.licenseUrl" target="_blank" rel="noopener noreferrer license">
+            {{ text.post.licenseName }}
+          </a>
+          {{ text.post.licenseSuffix }}
+        </p>
 
         <nav v-if="near.prev || near.next" v-reveal class="post-nav" aria-label="上下篇">
           <a

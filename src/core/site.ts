@@ -9,10 +9,14 @@ export interface SocialItem {
 export interface SkillItem {
   name: string
   note: string
+  /** 图标名，对应 components/icons.ts 里的键 */
+  icon?: string
 }
 
 export interface SkillGroup {
   group: string
+  /** 图标名，对应 components/icons.ts 里的键 */
+  icon?: string
   items: SkillItem[]
 }
 
@@ -74,6 +78,10 @@ export interface CopyConfig {
     notFoundLede: string
     copyCode: string
     copied: string
+    licensePrefix: string
+    licenseName: string
+    licenseSuffix: string
+    licenseUrl: string
   }
   about: {
     title: string

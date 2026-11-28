@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import ContributionGraph from '@/components/ContributionGraph.vue'
+import Icon from '@/components/Icon.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import PostList from '@/components/PostList.vue'
 import Wordmark from '@/components/Wordmark.vue'
@@ -105,10 +106,16 @@ const totalContrib = computed(() => contributions.value?.total)
 
         <div class="skills">
           <div v-for="(group, gi) in skills" :key="group.group" v-reveal="gi * 90" class="skill-group">
-            <h3 class="skill-group-name">{{ group.group }}</h3>
+            <h3 class="skill-group-name">
+              <Icon v-if="group.icon" :name="group.icon" :size="13" />
+              {{ group.group }}
+            </h3>
             <ul class="skill-list">
               <li v-for="item in group.items" :key="item.name" class="skill-item">
-                <span class="skill-name">{{ item.name }}</span>
+                <span class="skill-name">
+                  <Icon v-if="item.icon" :name="item.icon" :size="14" />
+                  {{ item.name }}
+                </span>
                 <span class="skill-note">{{ item.note }}</span>
               </li>
             </ul>

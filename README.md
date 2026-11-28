@@ -34,7 +34,7 @@
 - **首屏鼠标交互** —— 光标附近浮出一层更亮的网格，标识跟着轻微视差
 - **字标** —— 首页标题不是文字，是把「雷劈树」渲染后矢量化的字形路径，斜切 + 一道劈痕 + 暖色套印错位，和标识同一套语言
 - **自定义右键菜单** —— 复制链接、回到顶部、切换主题、查看源码；输入框和按住 Shift 时保留系统菜单
-- **图标** —— Font Awesome Free 内联 SVG（`scripts/fetch-icons.mjs` 生成），不引 CDN、不用 emoji
+- **图标** —— Font Awesome Free 与 Simple Icons 内联成 SVG（`scripts/fetch-icons.mjs` 生成），不引 CDN、不用 emoji
 - **无障碍** —— 键盘焦点可见、贡献图有 `aria-label`、揭示动画的初始态由 JS 添加（脚本不跑时内容照常可见）
 
 ## 技术栈
@@ -76,7 +76,7 @@ src/
 │   ├── wordmark-paths.ts   字形路径（脚本生成）
 │   ├── SearchDialog.vue    搜索弹层
 │   ├── logo-paths.ts       矢量路径（脚本生成，勿手改）
-│   ├── Icon.vue / icons.ts Font Awesome 图标
+│   ├── Icon.vue / icons.ts 内联图标（Font Awesome + Simple Icons）
 │   ├── ContextMenu.vue     自定义右键菜单
 │   ├── ContributionGraph.vue
 │   ├── PostList.vue
@@ -179,7 +179,7 @@ Vite 静态站点，`npm run build` 后把 `dist/` 交给任意静态托管。`v
 
 ## 致谢
 
-图标来自 [Font Awesome Free](https://fontawesome.com/license/free)（CC BY 4.0）。
+图标来自 [Font Awesome Free](https://fontawesome.com/license/free)（CC BY 4.0）和 [Simple Icons](https://simpleicons.org)（CC0）；技术标志（Rust、Python、TypeScript、Vite、Vue）走后者，Java 用 Font Awesome 的品牌图标，Minecraft 是手绘的等轴立方体。
 
 ## 浏览器
 
