@@ -4,14 +4,12 @@ import Icon from '@/components/Icon.vue'
 import SkillGrid from '@/components/SkillGrid.vue'
 import { aboutHtml } from '@/core/about'
 import { asset } from '@/core/env'
-import { allPosts } from '@/core/posts'
-import { allSkills, copy, fill, site } from '@/core/site'
+import { allSkills, copy, site } from '@/core/site'
 
 const config = site()
 const profile = config.profile
 const social = config.social
 const text = copy()
-const posts = allPosts()
 const body = aboutHtml()
 const skills = allSkills()
 
@@ -77,24 +75,25 @@ function host(url: string): string {
       </aside>
     </div>
 
-    <section class="section">
-      <div class="section-head">
-        <h2 v-reveal>{{ text.skills.title }}</h2>
-        <p v-reveal="60" class="section-note">{{ text.skills.note }}</p>
-      </div>
-      <div v-reveal>
-        <SkillGrid :items="skills" :repos="config.repos ?? []" />
-      </div>
-    </section>
+    <div class="bento bento-about">
+      <section class="bento-card bento-skills">
+        <div class="bento-head">
+          <h2 v-reveal>{{ text.skills.title }}</h2>
+          <p v-reveal="60" class="bento-note">{{ text.skills.note }}</p>
+        </div>
+        <div v-reveal class="bento-fill">
+          <SkillGrid :items="skills" :repos="config.repos ?? []" />
+        </div>
+      </section>
 
-    <section class="section">
-      <div class="section-head">
-        <h2 v-reveal>{{ text.about.contribTitle }}</h2>
-        <p v-reveal="60" class="section-note">{{ fill(text.about.contribNote, { n: posts.length }) }}</p>
-      </div>
-      <div v-reveal>
-        <ContributionGraph />
-      </div>
-    </section>
+      <section class="bento-card bento-contrib">
+        <div class="bento-head">
+          <h2 v-reveal>{{ text.about.contribTitle }}</h2>
+        </div>
+        <div v-reveal>
+          <ContributionGraph />
+        </div>
+      </section>
+    </div>
   </div>
 </template>

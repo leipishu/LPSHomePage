@@ -10,9 +10,17 @@ import { fill, site } from '@/core/site'
 
 const profile = site().profile
 const text = site().copy.contrib
-const weeks = computed(() => toWeeks(contributions.value?.days ?? []))
+/** 首页卡片里只放最近半年，图更密也更好读 */
+const HALF_YEAR_WEEKS = 26
+const allWeeks = computed(() => toWeeks(contributions.value?.days ?? []))
+const weeks = computed(() => allWeeks.value.slice(-HALF_YEAR_WEEKS))
 const months = computed(() => monthLabels(weeks.value))
-const total = computed(() => contributions.value?.total ?? 0)
+const total = computed(() =>
+  weeks.value.reduce(
+    (sum, week) => sum + week.days.reduce((n, day) => n + (day?.count ?? 0), 0),
+    0,
+  ),
+)
 const failed = computed(() => contributionsFailed())
 const scroller = ref<HTMLElement | null>(null)
 
