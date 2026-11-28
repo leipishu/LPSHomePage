@@ -7,6 +7,8 @@ import SearchDialog from './components/SearchDialog.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SiteNav from './components/SiteNav.vue'
 import AboutView from './views/AboutView.vue'
+import AlbumView from './views/AlbumView.vue'
+import GalleryView from './views/GalleryView.vue'
 import HomeView from './views/HomeView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 import PostsView from './views/PostsView.vue'
@@ -16,6 +18,7 @@ import TagsView from './views/TagsView.vue'
 import { hideBoot } from './core/boot'
 import { installCodeCopy, labelCodeButtons } from './core/code-copy'
 import { loadContributions } from './core/contributions'
+import { findAlbum } from './core/gallery'
 import { findPost } from './core/posts'
 import { initRouter, route } from './core/router'
 import { copy, loadSite, siteState } from './core/site'
@@ -32,6 +35,11 @@ const view = computed(() => {
       return PostView
     case 'notes':
       return NotesView
+    case 'gallery':
+      return GalleryView
+    case 'album':
+      // 相册不存在时走 404，别渲染一张空白页
+      return route.value.slug && findAlbum(route.value.slug) ? AlbumView : NotFoundView
     case 'tags':
     case 'tag':
       return TagsView
@@ -65,6 +73,11 @@ watch(
       document.title = `${route.value.tag} — ${base}`
     } else if (name === 'notes') {
       document.title = `${copy().notes.title} — ${base}`
+    } else if (name === 'gallery') {
+      document.title = `${copy().gallery.title} — ${base}`
+    } else if (name === 'album' && route.value.slug) {
+      const album = findAlbum(route.value.slug)
+      document.title = album ? `${album.title} — ${base}` : `${copy().notFound.title} — ${base}`
     } else if (name === 'tags') {
       document.title = `${copy().tags.title} — ${base}`
     } else if (name === 'about') {

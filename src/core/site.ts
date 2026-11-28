@@ -50,7 +50,25 @@ export interface ProfileConfig {
 
 /** 界面上所有文案。改这里就够了，组件里不留硬编码文本。 */
 export interface CopyConfig {
-  nav: { home: string; posts: string; notes: string; tags: string; about: string; aria: string }
+  nav: {
+    home: string
+    posts: string
+    notes: string
+    gallery: string
+    tags: string
+    about: string
+    aria: string
+  }
+  gallery: {
+    title: string
+    lede: string
+    empty: string
+    photos: string
+    back: string
+    close: string
+    prev: string
+    next: string
+  }
   notes: { title: string; lede: string; empty: string }
   actions: {
     readPosts: string

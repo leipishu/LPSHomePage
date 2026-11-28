@@ -42,6 +42,39 @@ async function readPosts(): Promise<Entry[]> {
     .sort((a, b) => (a.date === b.date ? a.slug.localeCompare(b.slug) : a.date < b.date ? 1 : -1))
 }
 
+interface AlbumEntry {
+  slug: string
+  title: string
+  date: string
+  summary: string
+  count: number
+}
+
+/** 相册元数据；照片数量只用来生成描述，不参与其他逻辑 */
+async function readAlbums(): Promise<AlbumEntry[]> {
+  const metaDir = join(root, 'src/content/gallery')
+  const photoDir = join(root, 'src/assets/gallery')
+  const files = await readdir(metaDir).catch(() => [] as string[])
+  const albums: AlbumEntry[] = []
+
+  for (const file of files.filter((name) => name.endsWith('.md'))) {
+    const slug = file.replace(/\.md$/, '')
+    const { data } = splitFrontmatter(await readFile(join(metaDir, file), 'utf8'))
+    const photos = await readdir(join(photoDir, slug)).catch(() => [] as string[])
+    const count = photos.filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name)).length
+    if (!count) continue
+    albums.push({
+      slug,
+      title: String(data.title ?? slug),
+      date: String(data.date ?? '1970-01-01'),
+      summary: String(data.summary ?? ''),
+      count,
+    })
+  }
+
+  return albums.sort((a, b) => (a.date < b.date ? 1 : -1))
+}
+
 const esc = (value: string): string =>
   value
     .replace(/&/g, '&amp;')
@@ -74,6 +107,7 @@ function blogMeta(): Plugin {
 
       const posts = await readPosts()
       const notes = parseNotes(await readFile(join(root, 'src/content/notes.md'), 'utf8'))
+      const albums = await readAlbums()
       const dist = join(root, 'dist')
       const template = await readFile(join(dist, 'index.html'), 'utf8')
       const stamp = new Date().toISOString()
@@ -159,6 +193,28 @@ function blogMeta(): Plugin {
           path: '/notes',
         }),
       )
+
+      await write(
+        '/gallery',
+        page({
+          title: `图片 — ${profile.name}`,
+          description: `${albums.length} 个相册，共 ${albums.reduce((n, a) => n + a.count, 0)} 张照片`,
+          path: '/gallery',
+        }),
+      )
+
+      for (const album of albums) {
+        await write(
+          `/gallery/${album.slug}`,
+          page({
+            title: `${album.title} — ${profile.name}`,
+            description: album.summary || `${album.count} 张照片`,
+            path: `/gallery/${album.slug}`,
+            type: 'article',
+            published: album.date,
+          }),
+        )
+      }
 
       await write(
         '/tags',
@@ -264,7 +320,13 @@ ${noteItems}
         { path: '/', priority: '1.0', lastmod: stamp.slice(0, 10) },
         { path: '/posts', priority: '0.9', lastmod: stamp.slice(0, 10) },
         { path: '/notes', priority: '0.8', lastmod: notes[0]?.date ?? stamp.slice(0, 10) },
+        { path: '/gallery', priority: '0.7', lastmod: albums[0]?.date ?? stamp.slice(0, 10) },
         { path: '/tags', priority: '0.6', lastmod: stamp.slice(0, 10) },
+        ...albums.map((album) => ({
+          path: `/gallery/${album.slug}`,
+          priority: '0.6',
+          lastmod: album.date,
+        })),
         { path: '/about', priority: '0.7', lastmod: stamp.slice(0, 10) },
         ...tags.map((tag) => ({
           path: `/tags/${encodeURIComponent(tag)}`,
@@ -296,7 +358,7 @@ ${entries
       )
 
       console.log(
-        `\n[blog-meta] ${posts.length} 篇文章 / ${notes.length} 条动态 / ${tags.length} 个标签，已生成 RSS、sitemap 与 ${entries.length} 份静态页面`,
+        `\n[blog-meta] ${posts.length} 篇文章 / ${notes.length} 条动态 / ${albums.length} 个相册 / ${tags.length} 个标签，已生成 RSS、sitemap 与 ${entries.length} 份静态页面`,
       )
     },
   }

@@ -1,6 +1,16 @@
 import { ref } from 'vue'
 
-export type RouteName = 'home' | 'posts' | 'post' | 'notes' | 'tags' | 'tag' | 'about' | 'notfound'
+export type RouteName =
+  | 'home'
+  | 'posts'
+  | 'post'
+  | 'notes'
+  | 'gallery'
+  | 'album'
+  | 'tags'
+  | 'tag'
+  | 'about'
+  | 'notfound'
 
 export interface Route {
   name: RouteName
@@ -33,6 +43,10 @@ function parse(pathAndQuery: string): Route {
   if (path === '/' || path === '') return { name: 'home', query }
   if (path === '/posts') return { name: 'posts', query }
   if (path === '/notes') return { name: 'notes', query }
+  if (path === '/gallery') return { name: 'gallery', query }
+
+  const a = /^\/gallery\/([\w-]+)$/.exec(path)
+  if (a) return { name: 'album', slug: a[1], query }
   if (path === '/about') return { name: 'about', query }
 
   if (path === '/tags') return { name: 'tags', query }

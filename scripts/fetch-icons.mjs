@@ -33,6 +33,15 @@ const SOLID = [
   'xmark',
   'book',
   'cube',
+  'circle-info',
+  'lightbulb',
+  'circle-exclamation',
+  'triangle-exclamation',
+  'fire',
+  'images',
+  'chevron-left',
+  'chevron-right',
+  'expand',
 ]
 
 const BRANDS = ['github', 'java', 'bilibili']

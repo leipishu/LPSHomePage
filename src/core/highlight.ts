@@ -5,6 +5,7 @@ import groovy from 'highlight.js/lib/languages/groovy'
 import java from 'highlight.js/lib/languages/java'
 import javascript from 'highlight.js/lib/languages/javascript'
 import json from 'highlight.js/lib/languages/json'
+import markdown from 'highlight.js/lib/languages/markdown'
 import typescript from 'highlight.js/lib/languages/typescript'
 import xml from 'highlight.js/lib/languages/xml'
 
@@ -18,6 +19,7 @@ hljs.registerLanguage('groovy', groovy)
 hljs.registerLanguage('java', java)
 hljs.registerLanguage('javascript', javascript)
 hljs.registerLanguage('json', json)
+hljs.registerLanguage('markdown', markdown)
 hljs.registerLanguage('typescript', typescript)
 hljs.registerLanguage('xml', xml)
 
@@ -34,6 +36,7 @@ const ALIASES: Record<string, string> = {
   vue: 'xml',
   svg: 'xml',
   gradle: 'groovy',
+  md: 'markdown',
   kt: 'java',
 }
 

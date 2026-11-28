@@ -1,0 +1,58 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import Icon from '@/components/Icon.vue'
+import PhotoViewer from '@/components/PhotoViewer.vue'
+import { findAlbum } from '@/core/gallery'
+import { formatDate } from '@/core/posts'
+import { href, navigate, route } from '@/core/router'
+import { copy, fill } from '@/core/site'
+
+const text = copy()
+const album = computed(() => (route.value.slug ? findAlbum(route.value.slug) : undefined))
+
+/** 打开的是第几张，-1 表示没开 */
+const viewing = ref(-1)
+</script>
+
+<template>
+  <div v-if="album" class="album-page">
+    <a class="back-link" :href="href('/gallery')" @click.prevent="navigate('/gallery')">
+      <Icon name="arrow-left" :size="12" />
+      {{ text.gallery.back }}
+    </a>
+
+    <header class="album-head">
+      <h1>{{ album.title }}</h1>
+      <p class="album-meta">
+        {{ formatDate(album.date) }}
+        <span class="dot" aria-hidden="true">·</span>
+        {{ fill(text.gallery.photos, { n: album.photos.length }) }}
+      </p>
+      <p v-if="album.summary" class="list-lede">{{ album.summary }}</p>
+    </header>
+
+    <div v-if="album.html.trim()" class="album-note" v-html="album.html" />
+
+    <div class="photo-grid">
+      <button
+        v-for="(photo, i) in album.photos"
+        :key="photo.src"
+        class="photo"
+        type="button"
+        :aria-label="photo.caption || album.title"
+        @click="viewing = i"
+      >
+        <img :src="photo.src" :alt="photo.caption" loading="lazy" decoding="async">
+      </button>
+    </div>
+
+    <PhotoViewer
+      v-if="viewing >= 0"
+      :photos="album.photos"
+      :index="viewing"
+      :labels="{ close: text.gallery.close, prev: text.gallery.prev, next: text.gallery.next }"
+      @close="viewing = -1"
+      @change="viewing = $event"
+    />
+  </div>
+</template>

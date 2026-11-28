@@ -19,7 +19,9 @@
 
 - **标识动效** —— 位图 logo 矢量化成两层（暖色 / 实心墨色）。三段动画轮播：点阵逐格亮起拼成形状、描边书写、印章落版；每段落定后暖色层压上，静止时保持完整状态
 - **Markdown 博客** —— `src/content/posts/*.md`，自写 frontmatter 解析，`marked` 渲染
-- **代码高亮** —— 构建期用 `highlight.js` 上色，支持 ts/js/css/html/java/groovy/bash/json；每块带语言标签和复制按钮
+- **代码高亮** —— 构建期用 `highlight.js` 上色，支持 ts/js/css/html/java/groovy/bash/json/markdown；每块带语言标签和复制按钮
+- **提示块** —— `> [!NOTE]` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` 五种类型，渲染成带图标和颜色的块，可以在标记后面写标题；配色复用代码高亮的语义色，两套主题自动跟随
+- **图片集** —— `/gallery` 相册索引，`/gallery/<相册>` 网格 + 看图器（左右键翻页、Esc 关闭）。元数据在 `src/content/gallery/*.md`，照片放 `src/assets/gallery/<相册>/`，文件名 `01-说明.jpg` 的破折号后面当说明
 - **短动态** —— `/notes` 时间轴，只记琐碎事。数据在 `src/content/notes.md`，新条目加在最上面，`---` 分隔，首行是 `YYYY-MM-DD HH:mm`；日期行后面可以跟 `#标签`
 - **标签页** —— `/tags` 是词云（字号跟文章数走），`/tags/<标签>` 单页列出该标签下的文章
 - **相关文章** —— 按标签重叠度排序，自动排除上下篇
@@ -28,16 +30,14 @@
 - **草稿** —— frontmatter 写 `draft: true`，构建时排除，开发时仍可见
 - **RSS / sitemap / 静态 meta** —— 构建期生成 `feed.xml`（文章）、`notes.xml`（动态，单独一份，避免刷屏）、`sitemap.xml`、`robots.txt`，并给每条路由写一份带 OG、canonical、JSON-LD 的 HTML
 - **搜索** —— 顶栏入口，按 `/` 或 `⌘K` 唤起弹层；标题、摘要、正文全文匹配，方向键 + 回车打开
-- **标签筛选** —— 可同时选多个（交集），再点一次取消；状态写进 URL，可分享
+- **标签筛选** —— 可同时选多个（并集，命中任意一个就列出），再点一次取消；状态写进 URL，可分享
 - **文章侧栏** —— 阅读时长、标签、自动生成的目录（h2 / h3 加锚点），桌面端吸顶、窄屏移到标题下方
 - **阅读体验** —— 顶部阅读进度条、上下篇导航、回到顶部
-- **技能表** —— 按「语言 / 前端 / 游戏」分组的规格表式排版，内容在 `config.json`
+- **技能卡片** —— 图标卡片，悬浮展开长描述、关联仓库和按标签匹配的文章，内容在 `config.json`
 - **GitHub 贡献图** —— 运行时向接口拉最新数据，localStorage 缓存 10 分钟；接口不可用时退回构建期快照，两者都没有才显示提示
 - **两套配色** —— 深色 / 浅色，跟随系统，选择存 `localStorage`
 - **浮岛顶栏** —— 滚动后收成一枚胶囊，圆角与按钮一致
-- **页面转场与揭示** —— 路由切换淡入上移；文章行、侧栏、正文、年份分组进入视口时依次浮现
-- **首屏鼠标交互** —— 光标附近浮出一层更亮的网格，标识跟着轻微视差
-- **页面转场与揭示** —— 路由切换淡入上移；文章行、侧栏、正文、年份分组进入视口时依次浮现
+- **页面转场与揭示** —— 路由切换淡入上移；文章行、侧栏、年份分组进入视口时依次浮现
 - **首屏鼠标交互** —— 光标附近浮出一层更亮的网格，标识跟着轻微视差
 - **字标** —— 首页标题不是文字，是把「雷劈树」渲染后矢量化的字形路径，斜切 + 一道劈痕 + 暖色套印错位，和标识同一套语言
 - **自定义右键菜单** —— 复制链接、回到顶部、切换主题、查看源码；输入框和按住 Shift 时保留系统菜单
@@ -63,13 +63,16 @@ src/
 ├── main.ts
 ├── App.vue                 加载配置 → 主题 → 路由 → 视图
 ├── content/posts/*.md      ★ 文章
+├── content/gallery/*.md    相册元数据
+├── assets/gallery/         照片（按相册分目录）
 ├── core/
 │   ├── site.ts             config.json 读取与类型
 │   ├── posts.ts            glob + 目录 + 搜索 + 相关文章
 │   ├── frontmatter.ts      frontmatter 解析（构建脚本也用）
+│   ├── gallery.ts          相册：元数据 + 照片收集
 │   ├── notes.ts            短动态：解析 + 渲染
 │   ├── note-parse.ts       动态的纯解析（构建脚本也用）
-│   ├── markdown.ts         统一渲染（代码块包装 + 高亮）
+│   ├── markdown.ts         统一渲染（代码块 + 提示块 + 高亮）
 │   ├── highlight.ts        highlight.js 语言注册与别名
 │   ├── code-copy.ts        代码块复制按钮
 │   ├── router.ts           history 路由（含查询参数）
@@ -82,7 +85,6 @@ src/
 │   ├── SiteNav.vue / SiteFooter.vue
 │   ├── LogoMark.vue        ★ 标识与三段组装动效
 │   ├── Wordmark.vue        首页 SVG 字标（矢量字形）
-│   ├── wordmark-paths.ts   字形路径（脚本生成）（矢量字形）
 │   ├── wordmark-paths.ts   字形路径（脚本生成）
 │   ├── SearchDialog.vue    搜索弹层
 │   ├── logo-paths.ts       矢量路径（脚本生成，勿手改）
@@ -90,10 +92,11 @@ src/
 │   ├── ContextMenu.vue     自定义右键菜单
 │   ├── ContributionGraph.vue
 │   ├── ImageLightbox.vue   正文图片放大
+│   ├── PhotoViewer.vue     相册看图器（翻页 / 键盘）
 │   ├── SkillGrid.vue       技能卡片 + 悬浮详情
 │   ├── PostList.vue
 │   └── BackToTop.vue
-├── views/                  Home / Posts / Post / Notes / Tags / About / NotFound
+├── views/                  Home / Posts / Post / Notes / Gallery / Album / Tags / About / NotFound
 └── styles/
     ├── tokens.css          两套配色令牌
     └── app.css             版式与正文排版
