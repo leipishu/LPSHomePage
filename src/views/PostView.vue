@@ -127,7 +127,7 @@ function toHeading(id: string): void {
       </div>
     </header>
 
-    <div class="post-body">
+    <div class="post-shell">
     <div class="post-grid">
       <aside v-reveal class="post-aside">
         <nav v-if="post.toc.length" class="card toc" :aria-label="text.post.toc">

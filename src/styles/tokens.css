@@ -10,9 +10,9 @@
   --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Cascadia Code',
     'Roboto Mono', Menlo, Consolas, monospace;
 
-  --page: 1160px;
+  --page: 1760px;
   --read: 66ch;
-  --gutter: clamp(20px, 4.2vw, 64px);
+  --gutter: clamp(20px, 4vw, 48px);
   --nav-h: 64px;
 
   --r-sm: 8px;
