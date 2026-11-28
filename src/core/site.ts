@@ -4,6 +4,8 @@ export interface SocialItem {
   id: string
   label: string
   url: string
+  /** 图标名，对应 components/icons.ts 里的键 */
+  icon?: string
 }
 
 export interface SkillItem {

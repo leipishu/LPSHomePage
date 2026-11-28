@@ -112,17 +112,32 @@
     {
       "id": "github",
       "label": "GitHub",
-      "url": "https://github.com/leipishu"
+      "url": "https://github.com/leipishu",
+      "icon": "github"
     },
     {
       "id": "bilibili",
       "label": "Bilibili",
-      "url": "https://space.bilibili.com/480887323"
+      "url": "https://space.bilibili.com/480887323",
+      "icon": "bilibili"
     },
     {
       "id": "modrinth",
       "label": "Modrinth",
-      "url": "https://modrinth.com/user/leipishu"
+      "url": "https://modrinth.com/user/leipishu",
+      "icon": "modrinth"
+    },
+    {
+      "id": "curseforge",
+      "label": "CurseForge",
+      "url": "https://www.curseforge.com/members/leipishu/",
+      "icon": "curseforge"
+    },
+    {
+      "id": "mcmod",
+      "label": "MC百科",
+      "url": "https://center.mcmod.cn/1536483/",
+      "icon": "book"
     }
   ],
   "skills": [

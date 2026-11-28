@@ -31,12 +31,14 @@ const SOLID = [
   'house',
   'list-ul',
   'xmark',
+  'book',
+  'cube',
 ]
 
-const BRANDS = ['github', 'java']
+const BRANDS = ['github', 'java', 'bilibili']
 
 /** Simple Icons 上的技术标志（CC0），Font Awesome 没有这几个 */
-const SIMPLE = ['rust', 'python', 'typescript', 'vite', 'vuedotjs']
+const SIMPLE = ['rust', 'python', 'typescript', 'vite', 'vuedotjs', 'modrinth', 'curseforge']
 
 async function grab(style, name) {
   const res = await fetch(`${BASE}/${style}/${name}.svg`)

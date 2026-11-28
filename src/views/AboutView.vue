@@ -12,45 +12,68 @@ const social = config.social
 const text = copy()
 const posts = allPosts()
 const body = aboutHtml()
+
+/** 去掉协议和 www.，只留可读的主机名 */
+function host(url: string): string {
+  return url
+    .replace(/^https?:\/\//, '')
+    .replace(/^www\./, '')
+    .replace(/\/$/, '')
+}
 </script>
 
 <template>
   <div class="list-page">
-    <div class="about-head">
-      <img class="about-avatar" :src="asset(profile.avatar)" :alt="profile.name" width="72" height="72">
-      <div>
-        <h1>{{ text.about.title }}</h1>
-        <p class="list-lede">{{ profile.name }} · {{ profile.handle }}</p>
-      </div>
-    </div>
+    <div class="about-grid">
+      <div class="about-main">
+        <div class="about-head">
+          <img class="about-avatar" :src="asset(profile.avatar)" :alt="profile.name" width="72" height="72">
+          <div>
+            <h1>{{ text.about.title }}</h1>
+            <p class="list-lede">{{ profile.name }} · {{ profile.handle }}</p>
+          </div>
+        </div>
 
-    <section v-reveal class="about-body">
-      <div class="prose about-prose" v-html="body" />
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h2 v-reveal>{{ text.about.links }}</h2>
+        <section v-reveal class="about-body">
+          <div class="prose about-prose" v-html="body" />
+        </section>
       </div>
 
-      <ul v-reveal="60" class="link-list">
-        <li v-for="item in social" :key="item.id">
-          <a :href="item.url" target="_blank" rel="noopener noreferrer">
-            <span>{{ item.label }}</span>
-            <span class="link-host">{{ item.url.replace(/^https?:\/\//, '').replace(/\/$/, '') }}</span>
-          </a>
-        </li>
-        <li>
-          <a :href="profile.repo" target="_blank" rel="noopener noreferrer">
-            <span>{{ text.actions.source }}</span>
-            <span class="link-host">
-              github
-              <Icon name="arrow-up-right-from-square" :size="10" />
+      <aside v-reveal="80" class="about-rail">
+        <h2 class="about-rail-title">{{ text.about.links }}</h2>
+
+        <div class="link-cards">
+          <a
+            v-for="item in social"
+            :key="item.id"
+            class="link-card"
+            :href="item.url"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="link-card-icon">
+              <Icon :name="item.icon ?? 'arrow-up-right-from-square'" :size="17" />
             </span>
+            <span class="link-card-body">
+              <span class="link-card-label">{{ item.label }}</span>
+              <span class="link-card-host">{{ host(item.url) }}</span>
+            </span>
+            <Icon class="link-card-arrow" name="arrow-up-right-from-square" :size="11" />
           </a>
-        </li>
-      </ul>
-    </section>
+
+          <a class="link-card" :href="profile.repo" target="_blank" rel="noopener noreferrer">
+            <span class="link-card-icon">
+              <Icon name="code" :size="17" />
+            </span>
+            <span class="link-card-body">
+              <span class="link-card-label">{{ text.actions.source }}</span>
+              <span class="link-card-host">{{ host(profile.repo) }}</span>
+            </span>
+            <Icon class="link-card-arrow" name="arrow-up-right-from-square" :size="11" />
+          </a>
+        </div>
+      </aside>
+    </div>
 
     <section class="section">
       <div class="section-head">
