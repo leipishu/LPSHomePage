@@ -28,7 +28,8 @@ async function load(src: string): Promise<string> {
 
   const task = (async () => {
     try {
-      const res = await fetch(src, { cache: 'force-cache' })
+      // 封面排在头像和其它关键资源之后，别抢带宽
+      const res = await fetch(src, { cache: 'force-cache', priority: 'low' })
       if (!res.ok) throw new Error(String(res.status))
       const url = URL.createObjectURL(await res.blob())
       resolved.set(src, url)

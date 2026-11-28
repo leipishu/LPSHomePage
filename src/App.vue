@@ -25,8 +25,6 @@ import { initRouter, route } from './core/router'
 import { copy, loadSite, siteState } from './core/site'
 import { initTheme } from './core/theme'
 
-// 进站就把封面拉下来，列表和文章页都不用等
-warmCovers(allPosts().map((post) => post.cover))
 
 const ready = ref(false)
 const error = ref('')
@@ -107,6 +105,8 @@ onMounted(async () => {
     await loadSite()
     ready.value = true
     void loadContributions()
+    // 配置到位后再铺封面：头像已经由 index.html 的 preload 抢先下载
+    warmCovers(allPosts().map((post) => post.cover))
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
   } finally {

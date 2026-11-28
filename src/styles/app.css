@@ -1233,14 +1233,8 @@ html[data-theme='light'] .wm-text path {
 
 /* ── 关于 ──────────────────────────────────────────────── */
 
-.about-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: clamp(32px, 5vw, 80px);
-}
-
 .about-copy {
-  max-width: 54ch;
+  max-width: none;
   font-size: clamp(1rem, 1.15vw, 1.0625rem);
   line-height: 1.85;
   color: var(--fg-2);
@@ -2368,8 +2362,8 @@ html[data-theme='light'] .wm-text path {
 
 .about-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: clamp(32px, 4vw, 60px);
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: clamp(24px, 2.4vw, 38px);
   align-items: start;
 }
 
@@ -2397,7 +2391,6 @@ html[data-theme='light'] .wm-text path {
 
 .about-prose {
   margin-top: 0;
-  max-width: 66ch;
 }
 
 .about-body + .section {
