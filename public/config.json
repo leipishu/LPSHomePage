@@ -110,7 +110,14 @@
       "more": "多"
     },
     "footer": {
-      "rights": "© {year} {name}"
+      "rights": "© {year} {name}",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans",
+      "gallery": "全部 {n} 个相册",
+      "tags": "全部 {n} 个标签",
+      "codeLabel": "代码",
+      "codeName": "MIT",
+      "articleLabel": "文章",
+      "articleName": "CC BY-NC-SA 4.0"
     },
     "skills": {
       "title": "技能",

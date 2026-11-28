@@ -142,6 +142,16 @@ export interface CopyConfig {
     contribTitle: string
     contribNote: string
   }
+  footer: {
+    rights: string
+    codeLabel: string
+    codeName: string
+    articleLabel: string
+    articleName: string
+    licenseUrl: string
+    gallery: string
+    tags: string
+  }
   notFound: { code: string; title: string; lede: string; home: string }
   search: {
     title: string
@@ -170,7 +180,6 @@ export interface CopyConfig {
     less: string
     more: string
   }
-  footer: { rights: string }
 }
 
 export interface SiteConfig {

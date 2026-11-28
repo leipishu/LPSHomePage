@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import ContributionGraph from '@/components/ContributionGraph.vue'
+import Icon from '@/components/Icon.vue'
 import LogoMark from '@/components/LogoMark.vue'
 import PostList from '@/components/PostList.vue'
 import SkillGrid from '@/components/SkillGrid.vue'
 import Wordmark from '@/components/Wordmark.vue'
+import { allAlbums } from '@/core/gallery'
 import { allNotes, shortDay } from '@/core/notes'
-import { allPosts } from '@/core/posts'
+import { allPosts, allTags, formatDate } from '@/core/posts'
 import { href, navigate } from '@/core/router'
 import { allSkills, fill, site } from '@/core/site'
 
@@ -20,6 +22,15 @@ const posts = allPosts()
 const latest = computed(() => posts.slice(0, 5))
 const notes = allNotes()
 const latestNotes = notes.slice(0, 5)
+const albums = allAlbums()
+const album = albums[0]
+const tags = allTags()
+
+/** 相册缩略图加载完去掉扫光 */
+function onCoverLoad(event: Event): void {
+  const img = event.target as HTMLImageElement
+  img.closest('.bento-album-shot')?.classList.add('is-loaded')
+}
 
 /* 首屏鼠标交互：光标附近浮出一层更亮的网格，标识跟着轻微视差 */
 const heroEl = ref<HTMLElement | null>(null)
@@ -105,6 +116,7 @@ onUnmounted(() => {
             <h2 v-reveal>{{ text.home.postsTitle }}</h2>
             <a v-reveal="60" class="more" :href="href('/posts')" @click.prevent="navigate('/posts')">
               {{ fill(text.actions.allPosts, { n: posts.length }) }}
+              <Icon name="arrow-right" :size="10" />
             </a>
           </div>
 
@@ -122,6 +134,7 @@ onUnmounted(() => {
               @click.prevent="navigate('/notes')"
             >
               {{ fill(text.actions.allNotes, { n: notes.length }) }}
+              <Icon name="arrow-right" :size="10" />
             </a>
           </div>
 
@@ -133,6 +146,71 @@ onUnmounted(() => {
               </a>
             </li>
           </ul>
+        </section>
+
+        <section v-if="album" class="bento-card bento-gallery">
+          <div class="bento-head">
+            <h2 v-reveal>{{ text.gallery.title }}</h2>
+            <a
+              v-reveal="60"
+              class="more"
+              :href="href('/gallery')"
+              @click.prevent="navigate('/gallery')"
+            >
+              {{ fill(text.footer.gallery, { n: albums.length }) }}
+              <Icon name="arrow-right" :size="10" />
+            </a>
+          </div>
+
+          <a
+            class="bento-album"
+            :href="href(`/gallery/${album.slug}`)"
+            @click.prevent="navigate(`/gallery/${album.slug}`)"
+          >
+            <span class="bento-album-shots">
+              <span v-for="photo in album.photos.slice(0, 3)" :key="photo.src" class="bento-album-shot">
+                <img
+                  :src="photo.src"
+                  :alt="photo.caption"
+                  loading="lazy"
+                  decoding="async"
+                  @load="onCoverLoad"
+                >
+              </span>
+            </span>
+
+            <span class="bento-album-meta">
+              <span class="bento-album-name">{{ album.title }}</span>
+              <span class="bento-album-sub">
+                {{ formatDate(album.date) }}
+                <span class="dot" aria-hidden="true">·</span>
+                {{ fill(text.gallery.photos, { n: album.photos.length }) }}
+              </span>
+            </span>
+          </a>
+        </section>
+
+        <section class="bento-card bento-tags">
+          <div class="bento-head">
+            <h2 v-reveal>{{ text.tags.title }}</h2>
+            <a v-reveal="60" class="more" :href="href('/tags')" @click.prevent="navigate('/tags')">
+              {{ fill(text.footer.tags, { n: tags.length }) }}
+              <Icon name="arrow-right" :size="10" />
+            </a>
+          </div>
+
+          <div v-reveal class="bento-tag-list">
+            <a
+              v-for="item in tags"
+              :key="item.tag"
+              class="bento-tag"
+              :href="href(`/tags/${encodeURIComponent(item.tag)}`)"
+              @click.prevent="navigate(`/tags/${encodeURIComponent(item.tag)}`)"
+            >
+              <span class="bento-tag-hash" aria-hidden="true">#</span>{{ item.tag }}
+              <span class="bento-tag-count">{{ item.count }}</span>
+            </a>
+          </div>
         </section>
 
         <section id="skills" class="bento-card bento-skills">
@@ -153,6 +231,7 @@ onUnmounted(() => {
             <ContributionGraph />
           </div>
         </section>
+
       </div>
 
       <section class="section">
@@ -160,6 +239,7 @@ onUnmounted(() => {
           <h2 v-reveal>{{ text.home.aboutTitle }}</h2>
           <a v-reveal="60" class="more" :href="href('/about')" @click.prevent="navigate('/about')">
             {{ text.actions.more }}
+            <Icon name="arrow-right" :size="10" />
           </a>
         </div>
 
@@ -172,7 +252,9 @@ onUnmounted(() => {
             <li v-for="item in social" :key="item.id">
               <a :href="item.url" target="_blank" rel="noopener noreferrer">
                 <span>{{ item.label }}</span>
-                <span class="link-host">{{ item.url.replace(/^https?:\/\//, '').replace(/\/$/, '') }}</span>
+                <span class="link-host">
+                  {{ item.url.replace(/^https?:\/\//, '').replace(/\/$/, '') }}
+                </span>
               </a>
             </li>
           </ul>
