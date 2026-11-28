@@ -44,11 +44,13 @@ export interface ProfileConfig {
   shortBio: string
   github: string
   repo: string
+  /** 站点根地址，构建期生成 RSS / sitemap / canonical 用 */
+  site?: string
 }
 
 /** 界面上所有文案。改这里就够了，组件里不留硬编码文本。 */
 export interface CopyConfig {
-  nav: { home: string; posts: string; about: string; aria: string }
+  nav: { home: string; posts: string; tags: string; about: string; aria: string }
   actions: {
     readPosts: string
     github: string
@@ -96,6 +98,15 @@ export interface CopyConfig {
     licenseName: string
     licenseSuffix: string
     licenseUrl: string
+    related: string
+  }
+  tags: {
+    title: string
+    lede: string
+    indexLede: string
+    all: string
+    back: string
+    empty: string
   }
   about: {
     title: string

@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
-import { findPost, formatDate, neighbors } from '@/core/posts'
+import { findPost, formatDate, neighbors, relatedPosts, shortDate } from '@/core/posts'
 import { href, navigate, route } from '@/core/router'
 import { copy, fill } from '@/core/site'
 
 const text = copy()
 const post = computed(() => (route.value.slug ? findPost(route.value.slug) : undefined))
 const near = computed(() => (route.value.slug ? neighbors(route.value.slug) : {}))
+const related = computed(() => {
+  if (!route.value.slug) return []
+  // 上下篇已经在底部单独列了，这里去掉避免重复
+  const skip = new Set([near.value.prev?.slug, near.value.next?.slug].filter(Boolean))
+  return relatedPosts(route.value.slug, 5)
+    .filter((item) => !skip.has(item.slug))
+    .slice(0, 3)
+})
 
 const progress = ref(0)
+const activeId = ref('')
 let ticking = false
 
 function update(): void {
@@ -22,6 +31,15 @@ function update(): void {
   const end = top + rect.height - window.innerHeight + 140
   const p = end <= start ? 1 : (window.scrollY - start) / (end - start)
   progress.value = Math.min(1, Math.max(0, p))
+
+  // 目录高亮：取最后一个已经滚过标题线的章节
+  const heads = el.querySelectorAll<HTMLElement>('h2[id], h3[id]')
+  let current = ''
+  for (const head of heads) {
+    if (head.getBoundingClientRect().top <= 140) current = head.id
+    else break
+  }
+  activeId.value = current
 }
 
 function onScroll(): void {
@@ -38,7 +56,7 @@ onMounted(() => {
 onUnmounted(() => window.removeEventListener('scroll', onScroll))
 
 function goTag(tag: string): void {
-  navigate(`/posts?tag=${encodeURIComponent(tag)}`)
+  navigate(`/tags/${encodeURIComponent(tag)}`)
 }
 
 function toHeading(id: string): void {
@@ -78,7 +96,7 @@ function toHeading(id: string): void {
             v-for="item in post.toc"
             :key="item.id"
             class="toc-link"
-            :class="`toc-l${item.level}`"
+            :class="[`toc-l${item.level}`, { 'is-active': activeId === item.id }]"
             type="button"
             @click="toHeading(item.id)"
           >
@@ -125,6 +143,18 @@ function toHeading(id: string): void {
           </a>
           {{ text.post.licenseSuffix }}
         </p>
+
+        <section v-if="related.length" v-reveal class="post-related">
+          <h2 class="post-related-title">{{ text.post.related }}</h2>
+          <ul>
+            <li v-for="item in related" :key="item.slug">
+              <a :href="href(`/posts/${item.slug}`)" @click.prevent="navigate(`/posts/${item.slug}`)">
+                <span class="post-related-name">{{ item.title }}</span>
+                <span class="post-related-meta">{{ shortDate(item.date) }} · {{ item.tags[0] }}</span>
+              </a>
+            </li>
+          </ul>
+        </section>
 
         <nav v-if="near.prev || near.next" v-reveal class="post-nav" aria-label="上下篇">
           <a

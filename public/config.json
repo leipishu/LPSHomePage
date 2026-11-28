@@ -7,14 +7,16 @@
     "statement": "独立开发者，开发Minecraft模组，维护个人博客。喜欢折腾各种技术，尤其是游戏相关的。参与开发Axolotl Launcher。",
     "shortBio": "我是雷劈树，独立开发者。主要精力放在 Minecraft 模组开发上：近期正在开发一款沙盒PVP模组，敬请期待。同时也参与开发美西螈启动器(AXL)。除此之外，我也在维护这个个人博客，记录一些技术和生活相关的内容。",
     "github": "leipishu",
-    "repo": "https://github.com/leipishu/LPSHomePage"
+    "repo": "https://github.com/leipishu/LPSHomePage",
+    "site": "https://home.leipishu.com"
   },
   "copy": {
     "nav": {
       "home": "首页",
       "posts": "文章",
       "about": "关于",
-      "aria": "主导航"
+      "aria": "主导航",
+      "tags": "标签"
     },
     "actions": {
       "readPosts": "读文章",
@@ -61,7 +63,8 @@
       "licensePrefix": "除特别声明外，本文采用",
       "licenseName": "CC BY-NC-SA 4.0",
       "licenseSuffix": "许可协议发布",
-      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans"
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans",
+      "related": "相关文章"
     },
     "about": {
       "title": "关于",
@@ -108,6 +111,14 @@
     "skills": {
       "title": "技能",
       "note": "日常在用的东西"
+    },
+    "tags": {
+      "title": "标签",
+      "lede": "共 {n} 篇文章",
+      "all": "全部标签",
+      "back": "所有文章",
+      "empty": "这个标签下还没有文章。",
+      "indexLede": "共 {n} 个标签"
     }
   },
   "social": [

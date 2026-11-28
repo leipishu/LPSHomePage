@@ -1,3 +1,9 @@
+import {
+  readingMinutes,
+  slugifyHeading,
+  splitFrontmatter,
+  toPlain,
+} from './frontmatter'
 import { renderMarkdown } from './markdown'
 
 export interface TocItem {
@@ -18,64 +24,22 @@ export interface Post {
   minutes: number
 }
 
-interface Frontmatter {
-  [key: string]: string | string[]
-}
-
-function splitFrontmatter(raw: string): { data: Frontmatter; body: string } {
-  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(raw)
-  if (!match) return { data: {}, body: raw }
-
-  const data: Frontmatter = {}
-  for (const line of match[1].split(/\r?\n/)) {
-    const idx = line.indexOf(':')
-    if (idx <= 0) continue
-    const key = line.slice(0, idx).trim()
-    const value = line.slice(idx + 1).trim()
-    if (!key) continue
-
-    if (value.startsWith('[') && value.endsWith(']')) {
-      data[key] = value
-        .slice(1, -1)
-        .split(',')
-        .map((item) => item.trim().replace(/^["']|["']$/g, ''))
-        .filter(Boolean)
-    } else {
-      data[key] = value.replace(/^["']|["']$/g, '')
-    }
-  }
-
-  return { data, body: raw.slice(match[0].length) }
-}
-
-function toPlain(body: string): string {
-  return body
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/`[^`]*`/g, ' ')
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[#>*_~\-|]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-function readingMinutes(body: string): number {
-  const text = toPlain(body)
-  const cjk = (text.match(/[\u4e00-\u9fa5]/g) ?? []).length
-  const words = (text.match(/[A-Za-z0-9_]+/g) ?? []).length
-  return Math.max(1, Math.round(cjk / 340 + words / 210))
-}
-
 /** 给 h2 / h3 加锚点，同时收集成目录 */
 function withAnchors(html: string): { html: string; toc: TocItem[] } {
   const toc: TocItem[] = []
+  const used = new Map<string, number>()
   let i = 0
 
   const out = html.replace(/<h([23])>(.*?)<\/h\1>/g, (_m, level: string, inner: string) => {
     i += 1
-    const id = `s${i}`
     const text = inner.replace(/<[^>]+>/g, '').trim()
+    const base = slugifyHeading(text, i)
+    const seen = used.get(base) ?? 0
+    used.set(base, seen + 1)
+    const id = seen ? `${base}-${seen + 1}` : base
     toc.push({ id, text, level: Number(level) })
-    return `<h${level} id="${id}">${inner}</h${level}>`
+    const anchor = `<a class="heading-anchor" href="#${id}" aria-label="${text}">#</a>`
+    return `<h${level} id="${id}">${anchor}${inner}</h${level}>`
   })
 
   return { html: out, toc }
@@ -91,6 +55,8 @@ const posts: Post[] = Object.entries(modules)
   .map(([path, raw]) => {
     const slug = path.split('/').pop()?.replace(/\.md$/, '') ?? ''
     const { data, body } = splitFrontmatter(raw)
+    // 草稿只在开发时可见
+    if (data.draft === 'true' && import.meta.env.PROD) return null
     const { html, toc } = withAnchors(renderMarkdown(body))
     return {
       slug,
@@ -104,6 +70,7 @@ const posts: Post[] = Object.entries(modules)
       minutes: readingMinutes(body),
     }
   })
+  .filter((post): post is Post => post !== null)
   .sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1
     // 同一天发布的按 slug 排，保证顺序稳定
@@ -144,6 +111,26 @@ export function filterPosts(query: string, tags: string[] = []): Post[] {
     const haystack = `${post.title} ${post.summary} ${post.tags.join(' ')} ${post.plain}`.toLowerCase()
     return haystack.includes(q)
   })
+}
+
+/** 相关文章：标签重叠越多越靠前，同分按时间 */
+export function relatedPosts(slug: string, limit = 3): Post[] {
+  const current = findPost(slug)
+  if (!current) return []
+  return posts
+    .filter((post) => post.slug !== slug)
+    .map((post) => ({
+      post,
+      score: post.tags.filter((tag) => current.tags.includes(tag)).length,
+    }))
+    .filter((item) => item.score > 0)
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.post.date < b.post.date ? 1 : -1))
+    .slice(0, limit)
+    .map((item) => item.post)
+}
+
+export function postsByTag(tag: string): Post[] {
+  return posts.filter((post) => post.tags.includes(tag))
 }
 
 export function shortDate(iso: string): string {
