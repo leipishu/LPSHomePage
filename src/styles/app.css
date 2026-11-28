@@ -183,6 +183,7 @@ img {
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -208,14 +209,18 @@ img {
   color: var(--fg);
 }
 
-.nav-link.is-active::after {
-  content: '';
+/* 激活线是一条独立元素，切页时平移过去 */
+.nav-indicator {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
+  bottom: 4px;
+  left: 0;
+  width: 0;
   height: 1px;
   background: var(--accent);
+  opacity: 0;
+  transition: transform 0.38s var(--ease), width 0.38s var(--ease),
+    opacity 0.2s ease;
+  pointer-events: none;
 }
 
 .nav-search {
