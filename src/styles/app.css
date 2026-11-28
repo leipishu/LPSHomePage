@@ -832,10 +832,14 @@ html[data-theme='light'] .wm-text path {
   transition: color 0.22s ease;
 }
 
-/* 多色品牌图标：默认压成灰阶，悬浮/聚焦/点开时还原官方配色 */
+/* 多色品牌图标：静置时不还原官方配色，压成灰阶单色。
+   各家原色的灰度值差得很远（Java 深蓝偏暗、Python 黄偏亮、Vite 紫发闷），
+   所以先用 contrast() 略微压平，再按主题整体提亮或压暗，让细线标（Java）
+   和实心块（TS）在深色、浅色两套底色下的浓度接近 --fg-2。
+   浓度走 CSS 变量而不是主题选择器覆盖，是为了让下面 hover 的 filter: none 同权重生效。 */
 .skill-card .icon-brand {
-  filter: grayscale(1) brightness(1.75);
-  opacity: 0.45;
+  filter: var(--skill-icon-filter);
+  opacity: var(--skill-icon-opacity);
   transition: filter 0.25s ease, opacity 0.25s ease;
 }
 

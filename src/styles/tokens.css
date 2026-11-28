@@ -59,6 +59,12 @@ html[data-theme='dark'] {
   --cal-2: #8a6a00;
   --cal-3: #c99a00;
   --cal-4: #ffd21f;
+
+  /* 技能图标静置态：压成灰阶再提亮，浓度对齐 --fg-2。
+     contrast 略微压平，把各家原色偏暗的部分（Java 深蓝、Vite 紫）提上来，
+     避免细线图标在深色底上糊成一片。 */
+  --skill-icon-filter: grayscale(1) contrast(0.78) brightness(2.05);
+  --skill-icon-opacity: 0.7;
 }
 
 html[data-theme='light'] {
@@ -98,4 +104,9 @@ html[data-theme='light'] {
   --cal-2: #e8c85e;
   --cal-3: #c99a1a;
   --cal-4: #9a6400;
+
+  /* 技能图标静置态：压成灰阶再压暗，浓度对齐 --fg-2。
+     浅色底上不能用 brightness 提亮（那样直接白掉），要往下压。 */
+  --skill-icon-filter: grayscale(1) contrast(0.8) brightness(0.46);
+  --skill-icon-opacity: 0.95;
 }
