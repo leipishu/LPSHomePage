@@ -142,9 +142,9 @@
       "size": "尺寸",
       "file": "文件",
       "download": "下载原图",
-      "open": "打开原图",
       "info": "图片信息",
-      "hideInfo": "收起信息"
+      "hideInfo": "收起信息",
+      "downloading": "下载中…"
     }
   },
   "social": [

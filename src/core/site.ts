@@ -72,7 +72,7 @@ export interface CopyConfig {
     size: string
     file: string
     download: string
-    open: string
+    downloading: string
     info: string
     hideInfo: string
   }

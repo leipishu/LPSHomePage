@@ -3245,6 +3245,19 @@ html[data-theme='light'] .dlg-scrim {
   .photo::after {
     animation: none;
   }
+
+  .viewer-enter-active,
+  .viewer-leave-active,
+  .viewer-enter-active .viewer-stage img,
+  .viewer-leave-active .viewer-stage img {
+    transition: none;
+  }
+
+  .viewer-stage img.is-next,
+  .viewer-stage img.is-prev,
+  .viewer-body {
+    animation: none;
+  }
 }
 
 .photo:hover img {
@@ -3266,6 +3279,33 @@ html[data-theme='light'] .dlg-scrim {
 
 .viewer.is-collapsed {
   --panel: 0px;
+}
+
+/* 打开：整体淡入，图轻微放大；关闭反过来，快一点 */
+.viewer-enter-active,
+.viewer-leave-active {
+  transition: opacity 0.26s ease;
+}
+
+.viewer-enter-from,
+.viewer-leave-to {
+  opacity: 0;
+}
+
+.viewer-enter-active .viewer-stage img {
+  transition: transform 0.42s var(--ease), opacity 0.3s ease;
+}
+
+.viewer-enter-from .viewer-stage img {
+  transform: scale(0.955);
+}
+
+.viewer-leave-active .viewer-stage img {
+  transition: transform 0.22s ease, opacity 0.2s ease;
+}
+
+.viewer-leave-to .viewer-stage img {
+  transform: scale(0.985);
 }
 
 .viewer-stage {
@@ -3290,6 +3330,33 @@ html[data-theme='light'] .dlg-scrim {
 
 .viewer-stage img.is-loaded {
   opacity: 1;
+}
+
+/* 翻页：按方向从侧面滑进来一点 */
+.viewer-stage img.is-next {
+  animation: photoNext 0.36s var(--ease);
+}
+
+.viewer-stage img.is-prev {
+  animation: photoPrev 0.36s var(--ease);
+}
+
+@keyframes photoNext {
+  from {
+    transform: translateX(30px) scale(0.985);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes photoPrev {
+  from {
+    transform: translateX(-30px) scale(0.985);
+  }
+  to {
+    transform: none;
+  }
 }
 
 /* 大图加载中的转圈，压在图片上方 */
@@ -3331,6 +3398,9 @@ html[data-theme='light'] .dlg-scrim {
   width: 42px;
   height: 42px;
   transform: translateY(-50%);
+  /* 跟着信息栏一起让位，否则「下一张」会被面板盖住 */
+  transition: right 0.36s var(--ease), left 0.36s var(--ease),
+    background-color 0.2s ease;
 }
 
 .viewer-nav.is-prev {
@@ -3338,7 +3408,7 @@ html[data-theme='light'] .dlg-scrim {
 }
 
 .viewer-nav.is-next {
-  right: 16px;
+  right: calc(var(--panel) + 16px);
 }
 
 /* 右上角两个按钮：收起信息 / 关闭，跟着面板边缘一起平移 */
@@ -3390,6 +3460,25 @@ html[data-theme='light'] .dlg-scrim {
   transform: translateX(100%);
   opacity: 0;
   pointer-events: none;
+}
+
+.viewer-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  animation: viewerInfoIn 0.32s var(--ease);
+}
+
+@keyframes viewerInfoIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .viewer-head {
@@ -3466,6 +3555,11 @@ html[data-theme='light'] .dlg-scrim {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.viewer-download.is-busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
 @media (max-width: 900px) {
   .photo-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3516,6 +3610,14 @@ html[data-theme='light'] .dlg-scrim {
   .viewer-tools {
     right: 12px;
     top: 12px;
+  }
+
+  .viewer-nav.is-prev {
+    left: 8px;
+  }
+
+  .viewer-nav.is-next {
+    right: 8px;
   }
 
   .viewer-meta {

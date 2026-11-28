@@ -59,9 +59,9 @@ function onLoaded(event: Event): void {
     </div>
 
     <PhotoViewer
-      v-if="viewing >= 0"
       :photos="album.photos"
       :index="viewing"
+      :open="viewing >= 0"
       :labels="{
         close: text.gallery.close,
         prev: text.gallery.prev,
@@ -70,7 +70,7 @@ function onLoaded(event: Event): void {
         size: text.gallery.size,
         file: text.gallery.file,
         download: text.gallery.download,
-        open: text.gallery.open,
+        downloading: text.gallery.downloading,
         info: text.gallery.info,
         hideInfo: text.gallery.hideInfo,
       }"

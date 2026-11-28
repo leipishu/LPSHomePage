@@ -10,7 +10,9 @@ import type { Photo } from '@/core/gallery'
 
 const props = defineProps<{
   photos: Photo[]
+  /** -1 表示已关闭，关闭时保留上一张，让退场动画有内容可播 */
   index: number
+  open: boolean
   labels: {
     close: string
     prev: string
@@ -19,7 +21,7 @@ const props = defineProps<{
     size: string
     file: string
     download: string
-    open: string
+    downloading: string
     info: string
     hideInfo: string
   }
@@ -27,17 +29,36 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: []; change: [index: number] }>()
 
-const photo = computed(() => props.photos[props.index])
+/** 关闭时 index 变成 -1，记住最后一张 */
+const lastIndex = ref(Math.max(0, props.index))
+
+watch(
+  () => props.index,
+  (value) => {
+    if (value >= 0) lastIndex.value = value
+  },
+)
+
+const photo = computed(() => {
+  const i = props.index >= 0 ? props.index : lastIndex.value
+  return props.photos[i]
+})
 const many = computed(() => props.photos.length > 1)
 
 /** 信息栏默认展开 */
-const open = ref(true)
+const info = ref(true)
 
 /** 大图加载状态，切张时重置 */
 const loading = ref(true)
 
+/** 翻页方向，决定入场动画从哪边滑进来 */
+const dir = ref<'next' | 'prev' | ''>('')
+
 /** 图片实际像素尺寸，加载完才知道 */
 const dims = ref('')
+
+/** 远程图下载中，按钮换成「下载中…」 */
+const busy = ref(false)
 
 function onLoad(event: Event): void {
   const img = event.target as HTMLImageElement
@@ -47,29 +68,70 @@ function onLoad(event: Event): void {
 
 watch(
   () => props.index,
-  () => {
+  (value) => {
+    if (value < 0) return
     loading.value = true
     dims.value = ''
+    busy.value = false
   },
 )
 
 function step(delta: number): void {
+  dir.value = delta > 0 ? 'next' : 'prev'
   const next = (props.index + delta + props.photos.length) % props.photos.length
   emit('change', next)
 }
 
+/**
+ * 远程图：`<a download>` 对跨域地址无效，只能先取回 blob 再造一个本地链接。
+ * 取不回来（CORS 或网络问题）就退回新标签打开。
+ */
+async function onDownload(event: MouseEvent): Promise<void> {
+  const current = photo.value
+  if (!current.remote) return
+
+  event.preventDefault()
+  if (busy.value) return
+  busy.value = true
+
+  try {
+    const res = await fetch(current.src, { mode: 'cors' })
+    if (!res.ok) throw new Error(String(res.status))
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = current.name || 'photo'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+  } catch {
+    window.open(current.src, '_blank', 'noopener')
+  } finally {
+    busy.value = false
+  }
+}
+
 function onKey(event: KeyboardEvent): void {
+  if (!props.open) return
   if (event.key === 'Escape') emit('close')
   else if (event.key === 'ArrowRight' && many.value) step(1)
   else if (event.key === 'ArrowLeft' && many.value) step(-1)
-  else if (event.key === 'i' || event.key === 'I') open.value = !open.value
+  else if (event.key === 'i' || event.key === 'I') info.value = !info.value
 }
 
-onMounted(() => {
-  document.addEventListener('keydown', onKey)
-  document.body.style.overflow = 'hidden'
-})
+watch(
+  () => props.open,
+  (value) => {
+    document.body.style.overflow = value ? 'hidden' : ''
+    // 关掉时清掉方向，下次打开只播放大动画，不再带翻页的横移
+    if (!value) dir.value = ''
+  },
+  { immediate: true },
+)
 
+onMounted(() => document.addEventListener('keydown', onKey))
 onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
   document.body.style.overflow = ''
@@ -78,10 +140,11 @@ onUnmounted(() => {
 
 <template>
   <Teleport to="body">
-    <Transition name="lightbox" appear>
+    <Transition name="viewer" appear>
       <div
+        v-if="open"
         class="viewer"
-        :class="{ 'is-collapsed': !open }"
+        :class="{ 'is-collapsed': !info }"
         role="dialog"
         aria-modal="true"
         @click="emit('close')"
@@ -89,9 +152,14 @@ onUnmounted(() => {
         <div class="viewer-stage">
           <div v-if="loading" class="viewer-spinner" aria-hidden="true" />
           <img
+            :key="photo.src"
             :src="photo.src"
             :alt="photo.caption"
-            :class="{ 'is-loaded': !loading }"
+            :class="{
+              'is-loaded': !loading,
+              'is-next': dir === 'next',
+              'is-prev': dir === 'prev',
+            }"
             @click.stop
             @load="onLoad"
           >
@@ -118,50 +186,53 @@ onUnmounted(() => {
         </div>
 
         <aside class="viewer-info" @click.stop>
-          <div class="viewer-head">
-            <p class="viewer-kicker">{{ index + 1 }} / {{ photos.length }}</p>
+          <div :key="photo.src" class="viewer-body">
+            <div class="viewer-head">
+              <p class="viewer-kicker">{{ index + 1 }} / {{ photos.length }}</p>
 
-            <a
-              class="viewer-download"
-              :href="photo.src"
-              :download="photo.remote ? undefined : photo.name"
-              :target="photo.remote ? '_blank' : undefined"
-              rel="noopener noreferrer"
-            >
-              <Icon name="arrow-up-right-from-square" :size="11" />
-              {{ photo.remote ? labels.open : labels.download }}
-            </a>
+              <a
+                class="viewer-download"
+                :class="{ 'is-busy': busy }"
+                :href="photo.src"
+                :download="photo.remote ? undefined : photo.name"
+                :aria-busy="busy"
+                @click="onDownload"
+              >
+                <Icon name="arrow-up-right-from-square" :size="11" />
+                {{ busy ? labels.downloading : labels.download }}
+              </a>
+            </div>
+
+            <h2 v-if="photo.caption" class="viewer-title">{{ photo.caption }}</h2>
+
+            <p v-if="photo.description" class="viewer-desc">{{ photo.description }}</p>
+
+            <dl class="viewer-meta">
+              <div v-if="photo.taken">
+                <dt>{{ labels.taken }}</dt>
+                <dd>{{ photo.taken }}</dd>
+              </div>
+              <div v-if="dims">
+                <dt>{{ labels.size }}</dt>
+                <dd>{{ dims }}</dd>
+              </div>
+              <div v-if="photo.name">
+                <dt>{{ labels.file }}</dt>
+                <dd>{{ photo.name }}</dd>
+              </div>
+            </dl>
           </div>
-
-          <h2 v-if="photo.caption" class="viewer-title">{{ photo.caption }}</h2>
-
-          <p v-if="photo.description" class="viewer-desc">{{ photo.description }}</p>
-
-          <dl class="viewer-meta">
-            <div v-if="photo.taken">
-              <dt>{{ labels.taken }}</dt>
-              <dd>{{ photo.taken }}</dd>
-            </div>
-            <div v-if="dims">
-              <dt>{{ labels.size }}</dt>
-              <dd>{{ dims }}</dd>
-            </div>
-            <div v-if="photo.name">
-              <dt>{{ labels.file }}</dt>
-              <dd>{{ photo.name }}</dd>
-            </div>
-          </dl>
         </aside>
 
         <div class="viewer-tools">
           <button
             class="viewer-tool"
             type="button"
-            :class="{ 'is-on': open }"
-            :aria-pressed="open"
-            :title="open ? labels.hideInfo : labels.info"
-            :aria-label="open ? labels.hideInfo : labels.info"
-            @click.stop="open = !open"
+            :class="{ 'is-on': info }"
+            :aria-pressed="info"
+            :title="info ? labels.hideInfo : labels.info"
+            :aria-label="info ? labels.hideInfo : labels.info"
+            @click.stop="info = !info"
           >
             <Icon name="list-ul" :size="15" />
           </button>
