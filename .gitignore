@@ -17,7 +17,7 @@ public/contributions.json
 .workbuddy-ai/
 
 # 截图/调试用的临时产物
-assets-src/cdp/
+assets-src/cdp*/
 assets-src/*.png
 assets-src/*.html
 scripts/.shot.mjs
