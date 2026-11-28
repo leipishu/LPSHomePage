@@ -1,17 +1,29 @@
-import { splitFrontmatter } from './frontmatter'
 import { renderMarkdown } from './markdown'
 
 /**
  * 图片集。
  *
- * 元数据放 `src/content/gallery/<slug>.md`，照片放 `src/assets/gallery/<slug>/`。
- * 文件名约定 `01-说明.jpg`：数字前缀用来排序，破折号后面那段当说明；
- * 只有 `01.jpg` 这种没有说明也照常显示。
+ * 每个相册一份 `src/content/gallery/<slug>.json`：
+ *   - 照片写在 `photos` 里，可以指向本地文件（`file`）或外链（`url`）；
+ *   - 不写 `photos` 就自动收集 `src/assets/gallery/<slug>/` 下的图片，
+ *     文件名 `01-说明.jpg` 的破折号后面当标题。
+ *
+ * 之所以用 JSON 而不是 frontmatter：每张图要带说明、时间这些字段，
+ * 摊平成 `key: value` 会很难读。
  */
 
 export interface Photo {
   src: string
+  /** 一句话标题，显示在看图器顶部 */
   caption: string
+  /** 长说明，显示在右侧信息栏 */
+  description: string
+  /** 拍摄 / 生成时间，`YYYY-MM-DD HH:mm` */
+  taken: string
+  /** 原始文件名，信息栏里显示 */
+  name: string
+  /** 外链图不能强制下载，按钮文案要区分 */
+  remote: boolean
 }
 
 export interface Album {
@@ -23,43 +35,89 @@ export interface Album {
   photos: Photo[]
 }
 
-const metas = import.meta.glob('../content/gallery/*.md', {
-  query: '?raw',
+interface PhotoMeta {
+  file?: string
+  url?: string
+  caption?: string
+  description?: string
+  taken?: string
+}
+
+interface AlbumMeta {
+  title?: string
+  date?: string
+  summary?: string
+  body?: string
+  photos?: PhotoMeta[]
+}
+
+const metas = import.meta.glob('../content/gallery/*.json', {
   import: 'default',
   eager: true,
-}) as Record<string, string>
+}) as Record<string, AlbumMeta>
 
 const files = import.meta.glob(
   '../assets/gallery/**/*.{jpg,jpeg,png,webp,avif}',
   { query: '?url', import: 'default', eager: true },
 ) as Record<string, string>
 
-/** `01-街灯刚亮.jpg` → `街灯刚亮`；没有前缀就整段当说明 */
-function captionOf(path: string): string {
-  const name = path.split('/').pop() ?? ''
+/** `01-街灯刚亮.jpg` → `街灯刚亮`；没有前缀就整段当标题 */
+function captionOf(name: string): string {
   const stem = name.replace(/\.[^.]+$/, '')
   const m = /^\d+[-_\s]+(.+)$/.exec(stem)
   return (m ? m[1] : stem).replace(/[-_]+/g, ' ').trim()
 }
 
-function photosOf(slug: string): Photo[] {
-  return Object.entries(files)
+function nameOf(path: string): string {
+  return (path.split('/').pop() ?? '').split('?')[0]
+}
+
+function albumPhotos(slug: string, meta: AlbumMeta): Photo[] {
+  const local = Object.entries(files)
     .filter(([path]) => path.startsWith(`../assets/gallery/${slug}/`))
     .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
-    .map(([path, src]) => ({ src, caption: captionOf(path) }))
+
+  // 没有显式清单：整目录按文件名顺序收进来
+  if (!meta.photos?.length) {
+    return local.map(([path, src]) => ({
+      src,
+      caption: captionOf(nameOf(path)),
+      description: '',
+      taken: '',
+      name: nameOf(path),
+      remote: false,
+    }))
+  }
+
+  const byName = new Map(local.map(([path, src]) => [nameOf(path), src]))
+
+  return meta.photos
+    .map((item): Photo | null => {
+      const name = item.file ?? (item.url ? nameOf(item.url) : '')
+      const src = item.url ?? byName.get(item.file ?? '')
+      if (!src) return null
+      return {
+        src,
+        caption: item.caption ?? (item.file ? captionOf(item.file) : ''),
+        description: item.description ?? '',
+        taken: item.taken ?? '',
+        name,
+        remote: Boolean(item.url),
+      }
+    })
+    .filter((photo): photo is Photo => photo !== null)
 }
 
 const albums: Album[] = Object.entries(metas)
-  .map(([path, raw]) => {
-    const { data, body } = splitFrontmatter(raw)
-    const slug = (path.split('/').pop() ?? '').replace(/\.md$/, '')
+  .map(([path, meta]) => {
+    const slug = (path.split('/').pop() ?? '').replace(/\.json$/, '')
     return {
       slug,
-      title: String(data.title ?? slug),
-      date: String(data.date ?? '1970-01-01'),
-      summary: String(data.summary ?? ''),
-      html: renderMarkdown(body),
-      photos: photosOf(slug),
+      title: meta.title ?? slug,
+      date: meta.date ?? '1970-01-01',
+      summary: meta.summary ?? '',
+      html: meta.body ? renderMarkdown(meta.body) : '',
+      photos: albumPhotos(slug, meta),
     }
   })
   .filter((album) => album.photos.length > 0)

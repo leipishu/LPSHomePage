@@ -137,7 +137,14 @@
       "back": "所有相册",
       "close": "关闭",
       "prev": "上一张",
-      "next": "下一张"
+      "next": "下一张",
+      "taken": "拍摄时间",
+      "size": "尺寸",
+      "file": "文件",
+      "download": "下载原图",
+      "open": "打开原图",
+      "info": "图片信息",
+      "hideInfo": "收起信息"
     }
   },
   "social": [

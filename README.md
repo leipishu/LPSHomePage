@@ -21,7 +21,8 @@
 - **Markdown 博客** —— `src/content/posts/*.md`，自写 frontmatter 解析，`marked` 渲染
 - **代码高亮** —— 构建期用 `highlight.js` 上色，支持 ts/js/css/html/java/groovy/bash/json/markdown；每块带语言标签和复制按钮
 - **提示块** —— `> [!NOTE]` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION` 五种类型，渲染成带图标和颜色的块，可以在标记后面写标题；配色复用代码高亮的语义色，两套主题自动跟随
-- **图片集** —— `/gallery` 相册索引，`/gallery/<相册>` 网格 + 看图器（左右键翻页、Esc 关闭）。元数据在 `src/content/gallery/*.md`，照片放 `src/assets/gallery/<相册>/`，文件名 `01-说明.jpg` 的破折号后面当说明
+- **图片集** —— `/gallery` 相册索引，`/gallery/<相册>` 网格 + 看图器。看图器左侧看图、右侧是信息栏（标题、说明、拍摄时间、像素尺寸、文件名、原图链接），信息栏可以收起（按钮或 `I` 键），图区跟着放大；左右键翻页、Esc 关闭。相册元数据是 `src/content/gallery/<相册>.json`，照片可以指向本地文件（`file`）或外链（`url`）；不写 `photos` 就自动收集 `src/assets/gallery/<相册>/`，文件名 `01-说明.jpg` 的破折号后面当标题
+- **加载动效** —— 相册封面和缩略图未就绪时铺一层扫光，加载完淡入；看图器的大图加载时显示转圈，到齐再淡入
 - **短动态** —— `/notes` 时间轴，只记琐碎事。数据在 `src/content/notes.md`，新条目加在最上面，`---` 分隔，首行是 `YYYY-MM-DD HH:mm`；日期行后面可以跟 `#标签`
 - **标签页** —— `/tags` 是词云（字号跟文章数走），`/tags/<标签>` 单页列出该标签下的文章
 - **相关文章** —— 按标签重叠度排序，自动排除上下篇
@@ -63,13 +64,13 @@ src/
 ├── main.ts
 ├── App.vue                 加载配置 → 主题 → 路由 → 视图
 ├── content/posts/*.md      ★ 文章
-├── content/gallery/*.md    相册元数据
+├── content/gallery/*.json  相册元数据（照片清单 / 说明 / 时间）
 ├── assets/gallery/         照片（按相册分目录）
 ├── core/
 │   ├── site.ts             config.json 读取与类型
 │   ├── posts.ts            glob + 目录 + 搜索 + 相关文章
 │   ├── frontmatter.ts      frontmatter 解析（构建脚本也用）
-│   ├── gallery.ts          相册：元数据 + 照片收集
+│   ├── gallery.ts          相册：JSON 元数据 + 本地/远程照片
 │   ├── notes.ts            短动态：解析 + 渲染
 │   ├── note-parse.ts       动态的纯解析（构建脚本也用）
 │   ├── markdown.ts         统一渲染（代码块 + 提示块 + 高亮）
@@ -138,6 +139,32 @@ summary: 一句话摘要，会出现在列表里。
 ```
 
 `date` 决定排序，`tags` 决定筛选与列表右侧的标签。阅读时长按中文字数 / 340 + 英文词数 / 210 估算。
+
+## 加一个相册
+
+在 `src/content/gallery/` 新建 `<slug>.json`，照片放 `src/assets/gallery/<slug>/`：
+
+```json
+{
+  "title": "相册标题",
+  "date": "2026-11-28",
+  "summary": "一句话，显示在标题下面",
+  "body": "可选，Markdown，显示在网格上方",
+  "photos": [
+    {
+      "file": "01-街灯刚亮.jpg",
+      "caption": "街灯刚亮",
+      "taken": "2026-11-28 15:35",
+      "description": "看图器右侧显示的长说明"
+    }
+  ]
+}
+```
+
+- 照片可以用 `file` 指向本地文件，也可以直接用 `url` 指向外链（外链的按钮文案会变成「打开原图」）
+- 不写 `photos` 就自动收集整个目录，按文件名排序，`01-说明.jpg` 的破折号后面当标题
+- `caption`、`taken`、`description` 都可以省略，信息栏会自动少显示几行
+- 相册按 `date` 倒序排列
 
 ## 配置
 

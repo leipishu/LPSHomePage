@@ -57,17 +57,19 @@ async function readAlbums(): Promise<AlbumEntry[]> {
   const files = await readdir(metaDir).catch(() => [] as string[])
   const albums: AlbumEntry[] = []
 
-  for (const file of files.filter((name) => name.endsWith('.md'))) {
-    const slug = file.replace(/\.md$/, '')
-    const { data } = splitFrontmatter(await readFile(join(metaDir, file), 'utf8'))
-    const photos = await readdir(join(photoDir, slug)).catch(() => [] as string[])
-    const count = photos.filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name)).length
+  for (const file of files.filter((name) => name.endsWith('.json'))) {
+    const slug = file.replace(/\.json$/, '')
+    const meta = JSON.parse(await readFile(join(metaDir, file), 'utf8'))
+    const local = await readdir(join(photoDir, slug)).catch(() => [] as string[])
+    const count = Array.isArray(meta.photos) && meta.photos.length
+      ? meta.photos.length
+      : local.filter((name) => /\.(jpe?g|png|webp|avif)$/i.test(name)).length
     if (!count) continue
     albums.push({
       slug,
-      title: String(data.title ?? slug),
-      date: String(data.date ?? '1970-01-01'),
-      summary: String(data.summary ?? ''),
+      title: String(meta.title ?? slug),
+      date: String(meta.date ?? '1970-01-01'),
+      summary: String(meta.summary ?? ''),
       count,
     })
   }

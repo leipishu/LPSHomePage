@@ -12,6 +12,12 @@ const album = computed(() => (route.value.slug ? findAlbum(route.value.slug) : u
 
 /** 打开的是第几张，-1 表示没开 */
 const viewing = ref(-1)
+
+/** 图片加载完去掉扫光、淡入 */
+function onLoaded(event: Event): void {
+  const img = event.target as HTMLImageElement
+  img.closest('.photo')?.classList.add('is-loaded')
+}
 </script>
 
 <template>
@@ -42,7 +48,13 @@ const viewing = ref(-1)
         :aria-label="photo.caption || album.title"
         @click="viewing = i"
       >
-        <img :src="photo.src" :alt="photo.caption" loading="lazy" decoding="async">
+        <img
+          :src="photo.src"
+          :alt="photo.caption"
+          loading="lazy"
+          decoding="async"
+          @load="onLoaded"
+        >
       </button>
     </div>
 
@@ -50,7 +62,18 @@ const viewing = ref(-1)
       v-if="viewing >= 0"
       :photos="album.photos"
       :index="viewing"
-      :labels="{ close: text.gallery.close, prev: text.gallery.prev, next: text.gallery.next }"
+      :labels="{
+        close: text.gallery.close,
+        prev: text.gallery.prev,
+        next: text.gallery.next,
+        taken: text.gallery.taken,
+        size: text.gallery.size,
+        file: text.gallery.file,
+        download: text.gallery.download,
+        open: text.gallery.open,
+        info: text.gallery.info,
+        hideInfo: text.gallery.hideInfo,
+      }"
       @close="viewing = -1"
       @change="viewing = $event"
     />

@@ -7,6 +7,11 @@ import { copy, fill } from '@/core/site'
 const text = copy()
 const albums = allAlbums()
 const count = totalPhotos()
+
+function onLoaded(event: Event): void {
+  const img = event.target as HTMLImageElement
+  img.closest('.album-cover')?.classList.add('is-loaded')
+}
 </script>
 
 <template>
@@ -25,7 +30,13 @@ const count = totalPhotos()
         @click.prevent="navigate(`/gallery/${album.slug}`)"
       >
         <span class="album-cover">
-          <img :src="album.photos[0].src" :alt="album.title" loading="lazy" decoding="async">
+          <img
+            :src="album.photos[0].src"
+            :alt="album.title"
+            loading="lazy"
+            decoding="async"
+            @load="onLoaded"
+          >
         </span>
         <span class="album-info">
           <span class="album-name">{{ album.title }}</span>

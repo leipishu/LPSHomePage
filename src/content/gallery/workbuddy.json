@@ -1,0 +1,44 @@
+{
+  "title": "Workbuddy生图模型测试",
+  "date": "2026-11-28",
+  "summary": "六张图、六段提示词，一次生成，一张没重画。",
+  "body": "本来只是拿它填相册的空位，结果有点被镇住。\n\n湿沥青上的反光、铁丝网后面的虚焦、烙铁头上那一缕烟——这些细节提示词里写了，它就真给了，不是碰运气碰出来的。\n\n留个档：每张图点开，右边就是当时写的那段提示词，一字没改。",
+  "photos": [
+    {
+      "file": "01-街灯刚亮.jpg",
+      "caption": "街灯刚亮",
+      "taken": "2026-11-28 15:35",
+      "description": "Photograph of a quiet suburban street at dusk, warm streetlights just turning on, wet asphalt reflecting orange light, low contrast 35mm film look, muted colors, slight grain, no people, no text, documentary style"
+    },
+    {
+      "file": "02-空球场.jpg",
+      "caption": "空球场",
+      "taken": "2026-11-28 15:36",
+      "description": "Photograph of an empty basketball court at blue hour, chain-link fence silhouette in the foreground, deep blue sky, single lamp glowing, 35mm film grain, muted cool tones, no people, no text"
+    },
+    {
+      "file": "03-桥墩的影子.jpg",
+      "caption": "桥墩的影子",
+      "taken": "2026-11-28 15:36",
+      "description": "Photograph of a concrete overpass pillar at sunset, long shadow across the pavement, warm low sun flare at the edge of frame, minimal composition, 35mm film look, muted colors, no people, no text"
+    },
+    {
+      "file": "04-键帽上的灰.jpg",
+      "caption": "键帽上的灰",
+      "taken": "2026-11-28 15:36",
+      "description": "Close-up photograph of a mechanical keyboard corner under warm desk lamp light, visible keycap texture and a little dust, shallow depth of field, dark moody background, 35mm film grain, no text"
+    },
+    {
+      "file": "05-杯底的圈.jpg",
+      "caption": "杯底的圈",
+      "taken": "2026-11-28 15:37",
+      "description": "Macro photograph of a coffee cup ring stain on an open notebook page with faint pencil marks, warm side light, shallow depth of field, muted brown and grey palette, film grain, no readable text"
+    },
+    {
+      "file": "06-烙铁头.jpg",
+      "caption": "烙铁头",
+      "taken": "2026-11-28 15:37",
+      "description": "Macro photograph of a soldering iron tip touching a small circuit board, thin wisp of smoke, warm orange glow, dark background, extremely shallow depth of field, 35mm film look, no text"
+    }
+  ]
+}

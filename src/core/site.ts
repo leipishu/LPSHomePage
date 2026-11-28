@@ -68,6 +68,13 @@ export interface CopyConfig {
     close: string
     prev: string
     next: string
+    taken: string
+    size: string
+    file: string
+    download: string
+    open: string
+    info: string
+    hideInfo: string
   }
   notes: { title: string; lede: string; empty: string }
   actions: {
