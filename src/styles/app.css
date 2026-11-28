@@ -828,6 +828,17 @@ html[data-theme='light'] .wm-text path {
   gap: 12px;
 }
 
+.skill-card .icon {
+  transition: color 0.22s ease;
+}
+
+/* 悬浮 / 键盘聚焦 / 点开时显示品牌色，没配色的保持原样 */
+.skill-card:hover .icon,
+.skill-card:focus-visible .icon,
+.skill-card.is-active .icon {
+  color: var(--skill-color, currentColor);
+}
+
 .skill-card {
   display: grid;
   place-items: center;

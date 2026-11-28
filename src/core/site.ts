@@ -6,6 +6,8 @@ export interface SocialItem {
   url: string
   /** 图标名，对应 components/icons.ts 里的键 */
   icon?: string
+  /** 悬浮时图标用的品牌色；不写就保持当前文字色 */
+  color?: string
 }
 
 export interface SkillItem {
@@ -13,6 +15,8 @@ export interface SkillItem {
   note: string
   /** 图标名，对应 components/icons.ts 里的键 */
   icon?: string
+  /** 悬浮时图标用的品牌色；不写就保持当前文字色 */
+  color?: string
   /** 悬浮卡片里显示的长描述 */
   detail?: string
   /** 关联的仓库名，对应 config.repos */
@@ -32,6 +36,8 @@ export interface SkillGroup {
   group: string
   /** 图标名，对应 components/icons.ts 里的键 */
   icon?: string
+  /** 悬浮时图标用的品牌色；不写就保持当前文字色 */
+  color?: string
   items: SkillItem[]
 }
 

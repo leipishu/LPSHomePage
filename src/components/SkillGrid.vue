@@ -44,6 +44,8 @@ const pos = ref({ left: 0, top: 0, below: true })
 const popEl = ref<HTMLElement | null>(null)
 let anchorRect: DOMRect | null = null
 let closeTimer = 0
+/** 上一次展开的时间：触摸时 focus / mouseenter 会先开一次，紧跟的 click 不该把它关掉 */
+let openedAt = 0
 
 /** 渲染后按实际高度决定朝下还是朝上，并夹在视口内 */
 function place(): void {
@@ -72,6 +74,7 @@ function show(event: Event, index: number): void {
   const el = event.currentTarget as HTMLElement
   anchorRect = el.getBoundingClientRect()
   active.value = index
+  openedAt = performance.now()
   void nextTick(place)
 }
 
@@ -86,8 +89,13 @@ function keep(): void {
 }
 
 function toggle(event: Event, index: number): void {
-  if (active.value === index) active.value = null
-  else show(event, index)
+  if (active.value !== index) {
+    show(event, index)
+    return
+  }
+  // 刚展开的 350ms 内忽略这次 click，否则触屏上点一下会开了又关
+  if (performance.now() - openedAt < 350) return
+  active.value = null
 }
 
 function go(slug: string): void {
@@ -121,6 +129,7 @@ onUnmounted(() => {
       :key="card.item.name"
       class="skill-card"
       :class="{ 'is-active': active === i }"
+      :style="card.item.color ? { '--skill-color': card.item.color } : undefined"
       type="button"
       :aria-label="card.item.name"
       :aria-expanded="active === i"
