@@ -312,32 +312,195 @@ img {
   width: clamp(250px, 30vw, 430px);
 }
 
-/* 字标：墨色 + 暖色错位，和标识同一套语言 */
+/* 字标：墨色 + 暖色错位，和标识同一套语言；鼠标划过时整块轻微转一下 */
 .wordmark {
   display: block;
   width: 100%;
   height: auto;
   overflow: visible;
+  transform:
+    perspective(900px)
+    rotateY(calc(var(--px, 0) * -6deg))
+    rotateX(calc(var(--py, 0) * 4deg));
+  transform-origin: 50% 50%;
+  transition: transform 0.5s var(--ease);
+  will-change: transform;
 }
 
-.wordmark text {
-  font-family: var(--sans);
-  font-weight: 700;
-  letter-spacing: 0;
+.hero:not(.is-hot) .wordmark {
+  transform: none;
 }
 
 .wm-text {
   color: var(--fg);
 }
 
+/* 浅色模式下渐变会让字的上半截发白糊掉，直接给实色 */
+html[data-theme='light'] .wm-text path {
+  fill: var(--fg);
+}
+
 .wm-ghost {
   fill: var(--accent);
   opacity: 0.95;
+  transform: translate(
+    calc(var(--wm-off, 22px) + var(--px, 0) * 20px),
+    calc(var(--py, 0) * 12px)
+  );
+  transition: transform 0.5s var(--ease);
 }
 
 .wm-echo {
   fill: var(--accent);
   opacity: 0.22;
+  transform: translate(
+    calc(var(--wm-echo, -15px) - var(--px, 0) * 14px),
+    calc(var(--py, 0) * -8px)
+  );
+  transition: transform 0.5s var(--ease);
+}
+
+/* ── 彩蛋：点一下字标，一道闪电劈过去 ─────────────────── */
+
+.wm-flash {
+  fill: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wm-bolt,
+.wm-bolt-glow {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: miter;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wm-bolt {
+  stroke: #fff;
+  stroke-width: 20;
+}
+
+.wm-bolt-glow {
+  stroke: var(--accent);
+  stroke-width: 52;
+  filter: blur(16px);
+}
+
+.wm-jolt.is-zapped {
+  animation: wmJolt 0.66s var(--ease);
+}
+
+.wm-jolt.is-zapped .wm-flash {
+  animation: wmFlash 0.66s ease-out;
+}
+
+.wm-jolt.is-zapped .wm-bolt,
+.wm-jolt.is-zapped .wm-bolt-glow {
+  animation: wmBolt 0.72s ease-out;
+}
+
+.wm-jolt.is-zapped .wm-ghost {
+  animation: wmSplit 0.72s var(--ease);
+}
+
+@keyframes wmJolt {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-26px, 11px);
+  }
+  22% {
+    transform: translate(22px, -14px);
+  }
+  36% {
+    transform: translate(-15px, 8px);
+  }
+  52% {
+    transform: translate(11px, -5px);
+  }
+  72% {
+    transform: translate(-5px, 2px);
+  }
+}
+
+@keyframes wmFlash {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.95;
+  }
+  16% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.75;
+  }
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes wmBolt {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  4% {
+    opacity: 1;
+    stroke-dashoffset: 0.78;
+  }
+  13% {
+    opacity: 1;
+    stroke-dashoffset: 0.42;
+  }
+  26% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  48% {
+    opacity: 0.9;
+  }
+  68% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wmSplit {
+  0%,
+  100% {
+    transform: translate(
+      calc(var(--wm-off, 22px) + var(--px, 0) * 20px),
+      calc(var(--py, 0) * 12px)
+    );
+  }
+  16% {
+    transform: translate(calc(var(--wm-off, 22px) + 62px), calc(var(--py, 0) * 12px - 20px));
+  }
+  40% {
+    transform: translate(calc(var(--wm-off, 22px) + 22px), calc(var(--py, 0) * 12px + 10px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-jolt.is-zapped,
+  .wm-jolt.is-zapped .wm-flash,
+  .wm-jolt.is-zapped .wm-bolt,
+  .wm-jolt.is-zapped .wm-bolt-glow,
+  .wm-jolt.is-zapped .wm-ghost {
+    animation: none;
+  }
 }
 
 .sr-only {
