@@ -15,6 +15,7 @@ const scrolled = ref(false)
 
 const links = [
   { name: 'posts', label: text.nav.posts, path: '/posts' },
+  { name: 'tags', label: text.nav.tags, path: '/tags' },
   { name: 'about', label: text.nav.about, path: '/about' },
 ] as const
 
@@ -52,8 +53,13 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
           v-for="item in links"
           :key="item.name"
           class="nav-link"
-          :class="{ 'is-active': active === item.name || (item.name === 'posts' && active === 'post') }"
-          :href="`#${item.path}`"
+          :class="{
+            'is-active':
+              active === item.name ||
+              (item.name === 'posts' && active === 'post') ||
+              (item.name === 'tags' && active === 'tag'),
+          }"
+          :href="href(item.path)"
           @click.prevent="navigate(item.path)"
         >
           {{ item.label }}

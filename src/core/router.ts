@@ -1,10 +1,11 @@
 import { ref } from 'vue'
 
-export type RouteName = 'home' | 'posts' | 'post' | 'about' | 'notfound'
+export type RouteName = 'home' | 'posts' | 'post' | 'tags' | 'tag' | 'about' | 'notfound'
 
 export interface Route {
   name: RouteName
   slug?: string
+  tag?: string
   query: Record<string, string>
 }
 
@@ -33,8 +34,13 @@ function parse(pathAndQuery: string): Route {
   if (path === '/posts') return { name: 'posts', query }
   if (path === '/about') return { name: 'about', query }
 
+  if (path === '/tags') return { name: 'tags', query }
+
   const m = /^\/posts\/([\w-]+)$/.exec(path)
   if (m) return { name: 'post', slug: m[1], query }
+
+  const t = /^\/tags\/([^/]+)$/.exec(path)
+  if (t) return { name: 'tag', tag: decodeURIComponent(t[1]), query }
 
   return { name: 'notfound', query }
 }

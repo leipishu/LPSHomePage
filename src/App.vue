@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import BackToTop from './components/BackToTop.vue'
 import ContextMenu from './components/ContextMenu.vue'
+import ImageLightbox from './components/ImageLightbox.vue'
 import SearchDialog from './components/SearchDialog.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import SiteNav from './components/SiteNav.vue'
@@ -10,6 +11,7 @@ import HomeView from './views/HomeView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 import PostsView from './views/PostsView.vue'
 import PostView from './views/PostView.vue'
+import TagsView from './views/TagsView.vue'
 import { hideBoot } from './core/boot'
 import { installCodeCopy, labelCodeButtons } from './core/code-copy'
 import { loadContributions } from './core/contributions'
@@ -27,6 +29,9 @@ const view = computed(() => {
       return PostsView
     case 'post':
       return PostView
+    case 'tags':
+    case 'tag':
+      return TagsView
     case 'about':
       return AboutView
     case 'notfound':
@@ -36,7 +41,9 @@ const view = computed(() => {
   }
 })
 
-const viewKey = computed(() => `${route.value.name}:${route.value.slug ?? ''}`)
+const viewKey = computed(
+  () => `${route.value.name}:${route.value.slug ?? route.value.tag ?? ''}`,
+)
 
 watch(
   [route, () => siteState.data],
@@ -51,6 +58,10 @@ watch(
       document.title = post ? `${post.title} — ${base}` : `${copy().post.notFoundTitle} — ${base}`
     } else if (name === 'posts') {
       document.title = `${copy().posts.title} — ${base}`
+    } else if (name === 'tag' && route.value.tag) {
+      document.title = `${route.value.tag} — ${base}`
+    } else if (name === 'tags') {
+      document.title = `${copy().tags.title} — ${base}`
     } else if (name === 'about') {
       document.title = `${copy().about.title} — ${base}`
     } else if (name === 'notfound') {
@@ -95,6 +106,7 @@ onMounted(async () => {
     <SiteFooter />
     <BackToTop />
     <SearchDialog />
+    <ImageLightbox />
     <ContextMenu />
   </template>
 
