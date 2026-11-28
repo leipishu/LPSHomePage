@@ -6,7 +6,7 @@ cover: /covers/contribution-graph.jpg
 summary: 数据从哪来、怎么切成周、网格怎么写——以及那个把格子横着拉开 6px 的坑。
 ---
 
-站点上有一张贡献图，7 行 53 列。看起来是个纯 CSS 的活，实际一半时间花在数据来源和尺寸上。
+站点上有一张贡献图，7 行 26 列。看起来是个纯 CSS 的活，实际一半时间花在数据来源和尺寸上。
 
 ## 数据从哪来
 
@@ -123,7 +123,7 @@ function toWeeks(days) {
 
 | 问题 | 处理 |
 | --- | --- |
-| 窄屏放不下 53 列 | 外层 `overflow-x: auto`，内层保持真实宽度 |
+| 窄屏放不下 26 列 | 外层 `overflow-x: auto`，内层保持真实宽度 |
 | 打开时停在最左边的空白月份 | 数据是异步来的，`watch` + `nextTick` 之后再设 `scrollLeft` |
 | 空位被染成浅色 | 单独加 `is-empty` 类，背景设成透明 |
 | 悬停时格子跳动 | 用 `outline` + `transform: scale()`，不要改 `border` |

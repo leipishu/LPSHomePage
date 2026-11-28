@@ -1813,8 +1813,31 @@ html[data-theme='light'] .wm-text path {
 .post-hero-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 24px;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+/* 横幅里的标签做得更实一些，别和正文小字混在一起 */
+.post-hero-tags .tag {
+  padding: 5px 13px;
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  font-size: 0.75rem;
+  color: var(--fg);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.post-hero-tags .tag::before {
+  content: '#';
+  margin-right: 4px;
+  color: var(--accent);
+  opacity: 0.75;
+}
+
+.post-hero-tags .tag:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
 }
 
 /* 画框：白边、微倾斜，hover 回正一点 */
