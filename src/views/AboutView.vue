@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import ContributionGraph from '@/components/ContributionGraph.vue'
 import Icon from '@/components/Icon.vue'
+import SkillGrid from '@/components/SkillGrid.vue'
 import { aboutHtml } from '@/core/about'
 import { asset } from '@/core/env'
 import { allPosts } from '@/core/posts'
-import { copy, fill, site } from '@/core/site'
+import { allSkills, copy, fill, site } from '@/core/site'
 
 const config = site()
 const profile = config.profile
@@ -12,6 +13,7 @@ const social = config.social
 const text = copy()
 const posts = allPosts()
 const body = aboutHtml()
+const skills = allSkills()
 
 /** 去掉协议和 www.，只留可读的主机名 */
 function host(url: string): string {
@@ -74,6 +76,16 @@ function host(url: string): string {
         </div>
       </aside>
     </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 v-reveal>{{ text.skills.title }}</h2>
+        <p v-reveal="60" class="section-note">{{ text.skills.note }}</p>
+      </div>
+      <div v-reveal>
+        <SkillGrid :items="skills" :repos="config.repos ?? []" />
+      </div>
+    </section>
 
     <section class="section">
       <div class="section-head">

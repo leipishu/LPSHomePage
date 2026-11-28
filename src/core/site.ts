@@ -61,9 +61,8 @@ export interface CopyConfig {
     themeDark: string
     themeLight: string
   }
+  skills: { title: string; note: string }
   home: {
-    skillsTitle: string
-    skillsNote: string
     postsTitle: string
     postsEmpty: string
     contribTitle: string
@@ -164,6 +163,11 @@ export async function loadSite(url = `${import.meta.env.BASE_URL}config.json`): 
 export function site(): SiteConfig {
   if (!state.data) throw new Error('config.json has not been loaded')
   return state.data
+}
+
+/** 所有技能项，按分组顺序摊平 */
+export function allSkills(): SkillItem[] {
+  return site().skills.flatMap((group) => group.items)
 }
 
 export function copy(): CopyConfig {

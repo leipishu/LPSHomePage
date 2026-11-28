@@ -29,8 +29,6 @@
       "themeLight": "切换到浅色"
     },
     "home": {
-      "skillsTitle": "技能",
-      "skillsNote": "日常在用的东西",
       "postsTitle": "最近写的",
       "postsEmpty": "还没有文章。",
       "contribTitle": "代码记录",
@@ -106,6 +104,10 @@
     },
     "footer": {
       "rights": "© {year} {name}"
+    },
+    "skills": {
+      "title": "技能",
+      "note": "日常在用的东西"
     }
   },
   "social": [

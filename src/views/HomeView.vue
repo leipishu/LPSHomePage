@@ -8,12 +8,12 @@ import Wordmark from '@/components/Wordmark.vue'
 import { contributions } from '@/core/contributions'
 import { allPosts } from '@/core/posts'
 import { navigate } from '@/core/router'
-import { fill, site } from '@/core/site'
+import { allSkills, fill, site } from '@/core/site'
 
 const config = site()
 const text = config.copy
 const profile = config.profile
-const flatSkills = config.skills.flatMap((group) => group.items)
+const flatSkills = allSkills()
 const social = config.social
 const posts = allPosts()
 
@@ -112,8 +112,8 @@ const totalContrib = computed(() => contributions.value?.total)
 
       <section id="skills" class="section">
         <div class="section-head">
-          <h2 v-reveal>{{ text.home.skillsTitle }}</h2>
-          <p v-reveal="60" class="section-note">{{ text.home.skillsNote }}</p>
+          <h2 v-reveal>{{ text.skills.title }}</h2>
+          <p v-reveal="60" class="section-note">{{ text.skills.note }}</p>
         </div>
         <div v-reveal>
           <SkillGrid :items="flatSkills" :repos="config.repos ?? []" />
