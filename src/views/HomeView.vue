@@ -5,7 +5,6 @@ import LogoMark from '@/components/LogoMark.vue'
 import PostList from '@/components/PostList.vue'
 import SkillGrid from '@/components/SkillGrid.vue'
 import Wordmark from '@/components/Wordmark.vue'
-import { contributions } from '@/core/contributions'
 import { allNotes, shortDay } from '@/core/notes'
 import { allPosts } from '@/core/posts'
 import { href, navigate } from '@/core/router'
@@ -20,7 +19,7 @@ const posts = allPosts()
 
 const latest = computed(() => posts.slice(0, 5))
 const notes = allNotes()
-const latestNotes = notes.slice(0, 4)
+const latestNotes = notes.slice(0, 5)
 
 /* 首屏鼠标交互：光标附近浮出一层更亮的网格，标识跟着轻微视差 */
 const heroEl = ref<HTMLElement | null>(null)
@@ -52,7 +51,6 @@ function onPointerLeave(): void {
 onUnmounted(() => {
   if (raf) cancelAnimationFrame(raf)
 })
-const totalContrib = computed(() => contributions.value?.total)
 
 </script>
 
@@ -101,61 +99,61 @@ const totalContrib = computed(() => contributions.value?.total)
     </section>
 
     <div class="page">
-      <section class="section">
-        <div class="section-head">
-          <h2 v-reveal>{{ text.home.postsTitle }}</h2>
-          <a v-reveal="60" class="more" :href="href('/posts')" @click.prevent="navigate('/posts')">
-            {{ fill(text.actions.allPosts, { n: posts.length }) }}
-          </a>
-        </div>
-
-        <PostList v-if="latest.length" v-reveal :posts="latest" />
-        <p v-else class="empty">{{ text.home.postsEmpty }}</p>
-      </section>
-
-      <section v-if="latestNotes.length" class="section">
-        <div class="section-head">
-          <h2 v-reveal>{{ text.home.notesTitle }}</h2>
-          <a v-reveal="60" class="more" :href="href('/notes')" @click.prevent="navigate('/notes')">
-            {{ fill(text.actions.allNotes, { n: notes.length }) }}
-          </a>
-        </div>
-
-        <ul v-reveal class="home-notes">
-          <li v-for="note in latestNotes" :key="note.id">
-            <a :href="href(`/notes#${note.id}`)" @click.prevent="navigate('/notes')">
-              <span class="home-note-time">{{ shortDay(note.date) }} {{ note.time }}</span>
-              <span class="home-note-text">{{ note.text }}</span>
+      <div class="bento">
+        <section class="bento-card bento-posts">
+          <div class="bento-head">
+            <h2 v-reveal>{{ text.home.postsTitle }}</h2>
+            <a v-reveal="60" class="more" :href="href('/posts')" @click.prevent="navigate('/posts')">
+              {{ fill(text.actions.allPosts, { n: posts.length }) }}
             </a>
-          </li>
-        </ul>
-      </section>
+          </div>
 
-      <section id="skills" class="section">
-        <div class="section-head">
-          <h2 v-reveal>{{ text.skills.title }}</h2>
-          <p v-reveal="60" class="section-note">{{ text.skills.note }}</p>
-        </div>
-        <div v-reveal>
-          <SkillGrid :items="flatSkills" :repos="config.repos ?? []" />
-        </div>
-      </section>
+          <PostList v-if="latest.length" v-reveal :posts="latest" />
+          <p v-else class="empty">{{ text.home.postsEmpty }}</p>
+        </section>
 
-      <section class="section">
-        <div class="section-head">
-          <h2 v-reveal>{{ text.home.contribTitle }}</h2>
-          <p v-reveal="60" class="section-note">
-            {{
-              totalContrib
-                ? fill(text.home.contribNote, { n: totalContrib })
-                : text.home.contribNone
-            }}
-          </p>
-        </div>
-        <div v-reveal>
-          <ContributionGraph />
-        </div>
-      </section>
+        <section v-if="latestNotes.length" class="bento-card bento-notes">
+          <div class="bento-head">
+            <h2 v-reveal>{{ text.home.notesTitle }}</h2>
+            <a
+              v-reveal="60"
+              class="more"
+              :href="href('/notes')"
+              @click.prevent="navigate('/notes')"
+            >
+              {{ fill(text.actions.allNotes, { n: notes.length }) }}
+            </a>
+          </div>
+
+          <ul v-reveal class="home-notes">
+            <li v-for="note in latestNotes" :key="note.id">
+              <a :href="href(`/notes#${note.id}`)" @click.prevent="navigate('/notes')">
+                <span class="home-note-time">{{ shortDay(note.date) }} {{ note.time }}</span>
+                <span class="home-note-text">{{ note.text }}</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section id="skills" class="bento-card bento-skills">
+          <div class="bento-head">
+            <h2 v-reveal>{{ text.skills.title }}</h2>
+            <p v-reveal="60" class="bento-note">{{ text.skills.note }}</p>
+          </div>
+          <div v-reveal class="bento-fill">
+            <SkillGrid :items="flatSkills" :repos="config.repos ?? []" />
+          </div>
+        </section>
+
+        <section class="bento-card bento-contrib">
+          <div class="bento-head">
+            <h2 v-reveal>{{ text.home.contribTitle }}</h2>
+          </div>
+          <div v-reveal>
+            <ContributionGraph />
+          </div>
+        </section>
+      </div>
 
       <section class="section">
         <div class="section-head">

@@ -3678,3 +3678,152 @@ html[data-theme='light'] .dlg-scrim {
     right: 6px;
   }
 }
+
+/* ── 首页卡片墙（实验） ────────────────────────────────── */
+
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: clamp(40px, 5vw, 76px);
+}
+
+.bento-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fg) 2.2%, transparent);
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.bento-card:hover {
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--fg) 3.4%, transparent);
+}
+
+.bento-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.bento-head h2 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.bento-note {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: right;
+  text-wrap: balance;
+}
+
+.bento-posts {
+  grid-column: span 7;
+}
+
+.bento-notes {
+  grid-column: span 5;
+}
+
+.bento-skills {
+  grid-column: span 5;
+}
+
+.bento-contrib {
+  grid-column: span 7;
+}
+
+/* 卡片里的文章行收窄：去掉标签列，日期压窄 */
+.bento-posts .post-link {
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 6px;
+}
+
+.bento-posts .post-tags {
+  display: none;
+}
+
+.bento-posts .post-title {
+  font-size: 1rem;
+}
+
+.bento-posts .post-summary {
+  margin-top: 5px;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.bento-posts .post-date {
+  font-size: 0.6875rem;
+  padding-top: 3px;
+}
+
+/* 动态：卡片里改成时间在上、正文在下，条目均分剩余高度 */
+.bento-notes .home-notes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.bento-notes .home-notes li {
+  display: flex;
+  flex: 1;
+}
+
+.bento-notes .home-notes a {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 3px;
+  padding: 11px 0;
+}
+
+.bento-notes .home-note-time {
+  font-size: 0.6875rem;
+}
+
+.bento-notes .home-note-text {
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+
+/* 技能卡：内容垂直居中，卡片撑满行高 */
+.bento-fill {
+  display: flex;
+  flex: 1;
+  align-items: center;
+}
+
+@media (max-width: 1024px) {
+  .bento-posts,
+  .bento-contrib {
+    grid-column: span 12;
+  }
+
+  .bento-notes,
+  .bento-skills {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 720px) {
+  .bento-notes,
+  .bento-skills {
+    grid-column: span 12;
+  }
+
+  .bento-card {
+    padding: 18px 18px 20px;
+    border-radius: 14px;
+  }
+}

@@ -100,7 +100,7 @@
     },
     "contrib": {
       "label": "GitHub 贡献",
-      "summary": "过去一年在 GitHub 上有 {n} 次贡献",
+      "summary": "最近半年在 GitHub 上有 {n} 次贡献",
       "aria": "过去一年 GitHub 贡献 {n} 次",
       "day": "{date} · {n} 次",
       "failed": "贡献数据没取到，可以直接去",
