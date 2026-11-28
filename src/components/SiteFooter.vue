@@ -40,7 +40,10 @@ const showBlock = computed(() => route.value.name !== 'home' && route.value.name
           <p class="footer-name">
             <span class="footer-square" aria-hidden="true" />{{ profile.name }}
           </p>
-          <p class="footer-handle">@{{ profile.handle }}</p>
+          <p class="footer-handle">
+            <span>@{{ profile.handle }}</span>
+            <span v-if="profile.signature" class="sig">{{ profile.signature }}</span>
+          </p>
           <p class="footer-line">{{ profile.statement }}</p>
         </div>
       </div>

@@ -539,6 +539,29 @@ html[data-theme='light'] .wm-text path {
   letter-spacing: 0.02em;
 }
 
+/* ── 个性签名 ──────────────────────────────────────────── */
+
+/* 名字旁边的代码注解，像语法高亮里的一枚标记 */
+.sig {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1em 0.5em;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--accent) 72%, var(--fg));
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.list-lede .sig {
+  margin-left: 10px;
+}
+
 .hero-statement {
   max-width: 36ch;
   margin-top: 30px;
@@ -1298,6 +1321,10 @@ html[data-theme='light'] .wm-text path {
 }
 
 .footer-handle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 4px;
   font-family: var(--mono);
   font-size: 0.6875rem;

@@ -38,6 +38,8 @@ export interface SkillGroup {
 export interface ProfileConfig {
   name: string
   handle: string
+  /** 个性签名，等宽字体渲染在名字旁边；留空则不显示 */
+  signature?: string
   avatar: string
   role: string
   statement: string

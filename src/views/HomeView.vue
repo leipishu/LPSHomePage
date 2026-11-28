@@ -86,6 +86,10 @@ onUnmounted(() => {
             <span>{{ profile.role }}</span>
             <span class="dot" aria-hidden="true" />
             <span class="handle">{{ profile.handle }}</span>
+            <template v-if="profile.signature">
+              <span class="dot" aria-hidden="true" />
+              <span class="sig">{{ profile.signature }}</span>
+            </template>
           </p>
 
           <p class="hero-statement">{{ profile.statement }}</p>

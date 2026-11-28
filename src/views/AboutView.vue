@@ -30,7 +30,10 @@ function host(url: string): string {
           <img class="about-avatar" :src="asset(profile.avatar)" :alt="profile.name" width="72" height="72">
           <div>
             <h1>{{ text.about.title }}</h1>
-            <p class="list-lede">{{ profile.name }} · {{ profile.handle }}</p>
+            <p class="list-lede">
+              {{ profile.name }} · {{ profile.handle }}
+              <span v-if="profile.signature" class="sig">{{ profile.signature }}</span>
+            </p>
           </div>
         </div>
 
