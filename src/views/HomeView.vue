@@ -6,6 +6,7 @@ import PostList from '@/components/PostList.vue'
 import SkillGrid from '@/components/SkillGrid.vue'
 import Wordmark from '@/components/Wordmark.vue'
 import { contributions } from '@/core/contributions'
+import { allNotes, shortDay } from '@/core/notes'
 import { allPosts } from '@/core/posts'
 import { href, navigate } from '@/core/router'
 import { allSkills, fill, site } from '@/core/site'
@@ -18,6 +19,8 @@ const social = config.social
 const posts = allPosts()
 
 const latest = computed(() => posts.slice(0, 5))
+const notes = allNotes()
+const latestNotes = notes.slice(0, 4)
 
 /* 首屏鼠标交互：光标附近浮出一层更亮的网格，标识跟着轻微视差 */
 const heroEl = ref<HTMLElement | null>(null)
@@ -108,6 +111,24 @@ const totalContrib = computed(() => contributions.value?.total)
 
         <PostList v-if="latest.length" v-reveal :posts="latest" />
         <p v-else class="empty">{{ text.home.postsEmpty }}</p>
+      </section>
+
+      <section v-if="latestNotes.length" class="section">
+        <div class="section-head">
+          <h2 v-reveal>{{ text.home.notesTitle }}</h2>
+          <a v-reveal="60" class="more" :href="href('/notes')" @click.prevent="navigate('/notes')">
+            {{ fill(text.actions.allNotes, { n: notes.length }) }}
+          </a>
+        </div>
+
+        <ul v-reveal class="home-notes">
+          <li v-for="note in latestNotes" :key="note.id">
+            <a :href="href(`/notes#${note.id}`)" @click.prevent="navigate('/notes')">
+              <span class="home-note-time">{{ shortDay(note.date) }} {{ note.time }}</span>
+              <span class="home-note-text">{{ note.text }}</span>
+            </a>
+          </li>
+        </ul>
       </section>
 
       <section id="skills" class="section">

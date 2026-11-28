@@ -57,6 +57,7 @@ export interface CopyConfig {
     github: string
     source: string
     allPosts: string
+    allNotes: string
     more: string
     backTop: string
     search: string
@@ -68,6 +69,7 @@ export interface CopyConfig {
   home: {
     postsTitle: string
     postsEmpty: string
+    notesTitle: string
     contribTitle: string
     contribNote: string
     contribNone: string

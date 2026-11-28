@@ -29,7 +29,8 @@
       "search": "搜索文章",
       "searchTitle": "搜索（按 / 或 ⌘K）",
       "themeDark": "切换到深色",
-      "themeLight": "切换到浅色"
+      "themeLight": "切换到浅色",
+      "allNotes": "全部 {n} 条"
     },
     "home": {
       "postsTitle": "最近写的",
@@ -37,7 +38,8 @@
       "contribTitle": "代码记录",
       "contribNote": "过去一年 {n} 次提交",
       "contribNone": "过去一年 — 次提交",
-      "aboutTitle": "关于"
+      "aboutTitle": "关于",
+      "notesTitle": "最近动态"
     },
     "posts": {
       "title": "文章",

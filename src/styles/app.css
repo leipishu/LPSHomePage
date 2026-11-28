@@ -2650,6 +2650,57 @@ html[data-theme='light'] .dlg-scrim {
   opacity: 0;
 }
 
+/* ── 首页：最近动态 ─────────────────────────────────────── */
+
+.home-notes {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.home-notes a {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 6px 24px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  transition: color 0.2s ease;
+}
+
+.home-note-time {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.home-note-text {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: var(--fg-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.2s ease;
+}
+
+.home-notes a:hover .home-note-text {
+  color: var(--fg);
+}
+
+.home-notes a:hover .home-note-time {
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .home-notes a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+}
+
 /* ── 短动态 ────────────────────────────────────────────── */
 
 .note-list {
