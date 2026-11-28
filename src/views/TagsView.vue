@@ -15,8 +15,8 @@ const list = computed(() => (current.value ? postsByTag(current.value) : []))
 
 /* ── 词云 ─────────────────────────────────────────────── */
 
-const SIZE_MIN = 17
-const SIZE_MAX = 46
+const SIZE_MIN = 30
+const SIZE_MAX = 104
 const canvas = ref<HTMLElement | null>(null)
 const placed = ref<(CloudPlaced & { size: number; count: number })[]>([])
 let observer: ResizeObserver | null = null

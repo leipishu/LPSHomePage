@@ -123,7 +123,7 @@ img {
 
 .nav-inner {
   height: 100%;
-  max-width: var(--page);
+  max-width: 100%;
   margin: 0 auto;
   padding: 0 var(--gutter);
   display: flex;
@@ -216,6 +216,55 @@ img {
   bottom: 0;
   height: 1px;
   background: var(--accent);
+}
+
+.nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-search:hover {
+  color: var(--fg);
+  border-color: var(--line-2);
+  background: color-mix(in srgb, var(--fg) 4%, transparent);
+}
+
+.nav-search-label {
+  padding-right: 6px;
+}
+
+@media (max-width: 900px) {
+  .nav-search {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+  }
+
+  .nav-search-label,
+  .nav-search-key {
+    display: none;
+  }
+}
+
+.nav-search-key {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  color: var(--muted);
 }
 
 .nav-icon {
@@ -1657,7 +1706,7 @@ html[data-theme='light'] .wm-text path {
 }
 
 .post-shell {
-  max-width: 1080px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: clamp(32px, 4.4vw, 56px) var(--gutter) clamp(64px, 10vw, 120px);
 }
@@ -1667,7 +1716,6 @@ html[data-theme='light'] .wm-text path {
 .post-hero {
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid var(--line);
 }
 
 .post-hero-bg {
@@ -1700,7 +1748,7 @@ html[data-theme='light'] .wm-text path {
 .post-hero-inner {
   position: relative;
   z-index: 1;
-  max-width: 1080px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: clamp(44px, 6vw, 78px) var(--gutter) clamp(44px, 6vw, 72px);
   display: grid;
@@ -1790,8 +1838,8 @@ html[data-theme='light'] .wm-text path {
 
 .post-grid {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: 264px minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 72px);
   align-items: start;
 }
 
@@ -3252,9 +3300,9 @@ html[data-theme='light'] .dlg-scrim {
 /* 词云画布：词由脚本算好坐标后绝对定位 */
 .cloud-canvas {
   position: relative;
-  width: min(100%, 520px);
-  height: 300px;
-  margin: 34px auto 0;
+  width: min(100%, 1120px);
+  height: 400px;
+  margin: 36px auto 0;
 }
 
 .cloud-word {

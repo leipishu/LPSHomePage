@@ -69,13 +69,15 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
         </a>
 
         <button
-          class="nav-icon"
+          class="nav-search"
           type="button"
           :title="text.actions.searchTitle"
           :aria-label="text.actions.search"
           @click="openSearch()"
         >
-          <Icon name="magnifying-glass" :size="15" />
+          <Icon name="magnifying-glass" :size="14" />
+          <span class="nav-search-label">{{ text.actions.search }}</span>
+          <kbd class="nav-search-key">/</kbd>
         </button>
 
         <button
