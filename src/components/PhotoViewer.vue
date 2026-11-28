@@ -205,7 +205,9 @@ onUnmounted(() => {
         @click="emit('close')"
       >
         <div class="viewer-stage">
-          <div v-if="loading" class="viewer-spinner" aria-hidden="true" />
+          <div v-if="loading" class="viewer-loader" aria-hidden="true">
+            <i /><i /><i />
+          </div>
           <img
             v-if="shownSrc"
             :key="shownSrc"

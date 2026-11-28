@@ -3258,6 +3258,11 @@ html[data-theme='light'] .dlg-scrim {
   .viewer-body {
     animation: none;
   }
+
+  .viewer-loader i {
+    animation: none;
+    opacity: 0.5;
+  }
 }
 
 .photo:hover img {
@@ -3360,20 +3365,44 @@ html[data-theme='light'] .dlg-scrim {
 }
 
 /* 大图加载中的转圈，压在图片上方 */
-.viewer-spinner {
+/* 大图加载中：三个方块脉冲，和首屏加载指示同一套 */
+.viewer-loader {
   position: absolute;
-  width: 26px;
-  height: 26px;
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-top-color: rgba(255, 255, 255, 0.72);
-  border-radius: 50%;
-  animation: viewerSpin 0.8s linear infinite;
+  inset: 0;
+  /* 跟舞台同样的内边距，才对准图片区中心（右侧要让出信息栏） */
+  padding: inherit;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  gap: 7px;
   pointer-events: none;
 }
 
-@keyframes viewerSpin {
-  to {
-    transform: rotate(360deg);
+.viewer-loader i {
+  width: 8px;
+  height: 8px;
+  background: #ffd21f;
+  opacity: 0.2;
+  animation: viewerPulse 1.2s ease-in-out infinite;
+}
+
+.viewer-loader i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.viewer-loader i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes viewerPulse {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
