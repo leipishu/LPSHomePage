@@ -2,11 +2,17 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Icon from '@/components/Icon.vue'
 import type { Photo } from '@/core/gallery'
-import { loadPhotoBlob, photoSrc, prefetchPhoto } from '@/core/photo-cache'
+import { loadOriginal, peekOriginal } from '@/core/photo-cache'
 
 /**
  * 相册的看图器：左边是图，右边是信息（标题、说明、时间、尺寸、原图链接）。
- * 信息栏可以收起，图区跟着放大；左右键翻页、Esc 关闭、I 键开关信息栏。
+ *
+ * 显示的一直是缩略图——网格里已经下过一份，点开就是现成的，不用再发请求。
+ * 想看真正的原图得自己点「加载原图」，取回来的存进 Cache Storage，
+ * 下次打开同一张直接命中。这样既不会一进来就吞掉几兆流量，也不用为
+ * 每张图多等一次往返。
+ *
+ * 左右键翻页、Esc 关闭、I 键开关信息栏。
  */
 
 const props = defineProps<{
@@ -25,6 +31,10 @@ const props = defineProps<{
     downloading: string
     info: string
     hideInfo: string
+    loadOriginal: string
+    loadingOriginal: string
+    originalLoaded: string
+    loadFailed: string
   }
 }>()
 
@@ -49,9 +59,6 @@ const many = computed(() => props.photos.length > 1)
 /** 信息栏默认展开 */
 const info = ref(true)
 
-/** 大图加载状态，切张时重置 */
-const loading = ref(true)
-
 /** 翻页方向，决定入场动画从哪边滑进来 */
 const dir = ref<'next' | 'prev' | ''>('')
 
@@ -60,78 +67,99 @@ const dims = computed(() =>
   photo.value?.width ? `${photo.value.width} × ${photo.value.height}` : '',
 )
 
-/**
- * 画框的宽高比。缩略图和预览图都塞进同一个画框里，
- * 尺寸由画框决定，两档图之间切换不会跳大小。
- */
+/** 画框的宽高比，缩略图和原图都塞进同一个画框，换图不跳大小 */
 const ratio = computed(() => {
   const p = photo.value
   if (!p?.width || !p.height) return 1.5
   return Math.round((p.width / p.height) * 1000) / 1000
 })
 
-/** 缩略图：网格里已经下过，点开时基本都在缓存里，先铺上去垫着 */
-const posterSrc = computed(() => photo.value?.thumb ?? '')
+/** 原图 blob 地址；空串表示还没加载，显示缩略图 */
+const fullSrc = ref('')
+/** 缩略图解码完了没，没完就先压个加载指示 */
+const ready = ref(false)
 
-/** 实际交给 <img> 的地址：命中缓存是 blob URL，否则是原地址 */
-const shownSrc = ref('')
-/** 上一个 blob URL，等新图渲染完再释放 */
-let lastUrl = ''
-let pendingRevoke = ''
-/** 快速翻页时丢弃过期的解析结果 */
+/** 原图下载中 / 进度 / 失败 */
+const busy = ref(false)
+const progress = ref(0)
+const failed = ref(false)
+
+/** 下载按钮的状态 */
+const downloading = ref(false)
+
+let blobUrl = ''
+/** 快速翻页时丢弃过期的异步结果 */
 let token = 0
 
-/** 远程图下载中，按钮换成「下载中…」 */
-const busy = ref(false)
-
-function onLoad(): void {
-  loading.value = false
-
-  if (pendingRevoke) {
-    URL.revokeObjectURL(pendingRevoke)
-    pendingRevoke = ''
+function release(): void {
+  if (blobUrl) {
+    URL.revokeObjectURL(blobUrl)
+    blobUrl = ''
   }
-
-  // 预览图已经进了 HTTP 缓存，搬进 Cache Storage 不产生第二次请求；
-  // 顺手把下一张也备好，翻页不用等。
-  const list = props.photos
-  const current = photo.value
-  if (!current) return
-  void prefetchPhoto(current.view)
-  if (list.length < 2) return
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-  if (!connection?.saveData) {
-    void prefetchPhoto(list[(props.index + 1) % list.length].view)
-  }
-}
-
-/** 解析出可用的图片地址；命中缓存几乎瞬间返回 */
-async function show(src: string): Promise<void> {
-  const mine = ++token
-  const url = await photoSrc(src)
-
-  if (mine !== token) {
-    if (url.startsWith('blob:')) URL.revokeObjectURL(url)
-    return
-  }
-
-  if (lastUrl.startsWith('blob:')) pendingRevoke = lastUrl
-  lastUrl = url
-  shownSrc.value = url
+  fullSrc.value = ''
 }
 
 watch(
   () => props.index,
   (value) => {
     if (value < 0) return
-    loading.value = true
+    const mine = ++token
+    release()
     busy.value = false
-    shownSrc.value = ''
+    progress.value = 0
+    failed.value = false
+    downloading.value = false
+    ready.value = false
+
     const target = props.photos[value]
-    if (target) void show(target.view)
+    if (!target) return
+    // 之前加载过的原图，缓存里就有，直接铺上去
+    void peekOriginal(target.src).then((blob) => {
+      if (!blob || mine !== token) return
+      blobUrl = URL.createObjectURL(blob)
+      fullSrc.value = blobUrl
+      progress.value = 1
+    })
   },
   { immediate: true },
 )
+
+/** 点「加载原图」才去图床取，边下边报进度 */
+async function loadFull(): Promise<void> {
+  const current = photo.value
+  if (!current || busy.value || fullSrc.value) return
+
+  const mine = token
+  busy.value = true
+  failed.value = false
+  progress.value = 0
+
+  const blob = await loadOriginal(current.src, (value) => {
+    if (mine === token) progress.value = value
+  })
+
+  if (mine !== token) return
+  busy.value = false
+  if (!blob) {
+    failed.value = true
+    return
+  }
+  blobUrl = URL.createObjectURL(blob)
+  fullSrc.value = blobUrl
+}
+
+const percent = computed(() => Math.round(progress.value * 100))
+
+const buttonLabel = computed(() => {
+  if (fullSrc.value) return props.labels.originalLoaded
+  if (busy.value) return props.labels.loadingOriginal
+  if (failed.value) return props.labels.loadFailed
+  return props.labels.loadOriginal
+})
+
+function onLoad(): void {
+  ready.value = true
+}
 
 function step(delta: number): void {
   dir.value = delta > 0 ? 'next' : 'prev'
@@ -141,18 +169,18 @@ function step(delta: number): void {
 
 /**
  * 远程图：`<a download>` 对跨域地址无效，只能先取回 blob 再造一个本地链接。
- * 取不回来（CORS 或网络问题）就退回新标签打开。
+ * 已经点过「加载原图」的话，这里直接从缓存读，不会再下一次。
  */
 async function onDownload(event: MouseEvent): Promise<void> {
   const current = photo.value
   if (!current.remote) return
 
   event.preventDefault()
-  if (busy.value) return
-  busy.value = true
+  if (downloading.value) return
+  downloading.value = true
 
   try {
-    const blob = await loadPhotoBlob(current.src)
+    const blob = await loadOriginal(current.src)
     if (!blob) throw new Error('no blob')
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -165,7 +193,7 @@ async function onDownload(event: MouseEvent): Promise<void> {
   } catch {
     window.open(current.src, '_blank', 'noopener')
   } finally {
-    busy.value = false
+    downloading.value = false
   }
 }
 
@@ -188,9 +216,7 @@ watch(
       const at = token
       window.setTimeout(() => {
         if (token !== at) return
-        if (lastUrl.startsWith('blob:')) URL.revokeObjectURL(lastUrl)
-        lastUrl = ''
-        shownSrc.value = ''
+        release()
       }, 400)
     }
   },
@@ -201,6 +227,7 @@ onMounted(() => document.addEventListener('keydown', onKey))
 onUnmounted(() => {
   document.removeEventListener('keydown', onKey)
   document.body.style.overflow = ''
+  release()
 })
 </script>
 
@@ -216,34 +243,22 @@ onUnmounted(() => {
         @click="emit('close')"
       >
         <div class="viewer-stage" :style="{ '--ar': ratio }">
-          <div v-if="loading && !posterSrc" class="viewer-loader" aria-hidden="true">
+          <div v-if="!ready && !fullSrc" class="viewer-loader" aria-hidden="true">
             <i /><i /><i />
           </div>
 
           <div class="viewer-figure">
-            <!-- 缩略图先顶上：网格里已经下过，几乎不用等，视觉上就是「秒开」 -->
             <img
-              v-if="posterSrc"
-              class="viewer-poster"
-              :class="{ 'is-off': !loading }"
-              :src="posterSrc"
-              alt=""
-              aria-hidden="true"
-              draggable="false"
-              @click.stop
-            >
-
-            <img
-              v-if="shownSrc"
+              :key="index"
               class="viewer-photo"
-              :key="shownSrc"
-              :src="shownSrc"
-              :alt="photo.caption"
               :class="{
-                'is-loaded': !loading,
+                'is-loaded': ready || !!fullSrc,
+                'is-full': !!fullSrc,
                 'is-next': dir === 'next',
                 'is-prev': dir === 'prev',
               }"
+              :src="fullSrc || photo.thumb"
+              :alt="photo.caption"
               decoding="async"
               fetchpriority="high"
               @click.stop
@@ -279,20 +294,39 @@ onUnmounted(() => {
 
               <a
                 class="viewer-download"
-                :class="{ 'is-busy': busy }"
+                :class="{ 'is-busy': downloading }"
                 :href="photo.src"
                 :download="photo.remote ? undefined : photo.name"
-                :aria-busy="busy"
+                :aria-busy="downloading"
                 @click="onDownload"
               >
                 <Icon name="arrow-up-right-from-square" :size="11" />
-                {{ busy ? labels.downloading : labels.download }}
+                {{ downloading ? labels.downloading : labels.download }}
               </a>
             </div>
 
             <h2 v-if="photo.caption" class="viewer-title">{{ photo.caption }}</h2>
 
             <p v-if="photo.description" class="viewer-desc">{{ photo.description }}</p>
+
+            <!-- 默认只给缩略图，原图按需加载 -->
+            <button
+              class="viewer-original"
+              :class="{ 'is-busy': busy, 'is-done': !!fullSrc, 'is-failed': failed }"
+              type="button"
+              :disabled="busy || !!fullSrc"
+              :aria-busy="busy"
+              @click="loadFull"
+            >
+              <Icon :name="fullSrc ? 'check' : 'expand'" :size="12" />
+              <span>{{ buttonLabel }}</span>
+              <i
+                v-if="busy"
+                class="viewer-original-fill"
+                :style="{ width: `${percent}%` }"
+                aria-hidden="true"
+              />
+            </button>
 
             <dl class="viewer-meta">
               <div v-if="photo.taken">

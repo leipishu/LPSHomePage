@@ -83,6 +83,10 @@ export interface CopyConfig {
     downloading: string
     info: string
     hideInfo: string
+    loadOriginal: string
+    loadingOriginal: string
+    originalLoaded: string
+    loadFailed: string
   }
   notes: { title: string; lede: string; empty: string }
   actions: {

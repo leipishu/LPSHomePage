@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-生成相册的缩略图与预览图。
+生成相册的缩略图。
 
-原图在图床上，一张 1920px 的 PNG 三兆多，网格里铺一百多张根本等不来。
-这里把每张图在本地压成两档 WebP，跟站点一起发布：
+原图在图床上，一张 1920px 的 PNG 三兆多，网格里铺一百多张根本等不来，
+每张图单独开一次请求也要一两秒。这里把每张图压成站内 WebP：
 
-    public/img/thumb/<相册>/<文件名>.webp   720px 宽，网格用，约 25KB
-    public/img/view/<相册>/<文件名>.webp    1440px 宽，看图器用，约 90KB
+    public/img/thumb/<相册>/<文件名>.webp   720px 宽，约 25KB
 
-原图只留给「下载原图」按钮，展示链路完全不碰图床。
+网格和看图器都用它。看图器里想看清原图得自己点「加载原图」，那时才去图床取。
+原图另外留给「下载原图」。
 
 产物要提交进仓库（Vercel 构建时不联网），所以只在相册有增减时手动跑：
 
@@ -43,7 +43,6 @@ GALLERY = ROOT / 'src' / 'content' / 'gallery'
 MANIFEST = ROOT / 'src' / 'content' / 'thumbs.json'
 SRC_CACHE = ROOT / '.cache' / 'photos'
 OUT_THUMB = ROOT / 'public' / 'img' / 'thumb'
-OUT_VIEW = ROOT / 'public' / 'img' / 'view'
 
 UA = (
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -141,8 +140,7 @@ def main() -> int:
     parser.add_argument('--force', action='store_true', help='忽略已有产物，全部重做')
     parser.add_argument('--clean', action='store_true', help='跑完删掉源图缓存')
     parser.add_argument('--jobs', type=int, default=12)
-    parser.add_argument('--thumb', type=int, default=720)
-    parser.add_argument('--view', type=int, default=1440)
+    parser.add_argument('--width', type=int, default=720)
     parser.add_argument('--quality', type=int, default=74)
     args = parser.parse_args()
 
@@ -151,7 +149,7 @@ def main() -> int:
         print('没有找到相册图片')
         return 0
 
-    print(f'{len(jobs)} 张图 → thumb {args.thumb}px / view {args.view}px')
+    print(f'{len(jobs)} 张图 → {args.width}px WebP')
 
     manifest: dict[str, dict[str, object]] = {}
     if MANIFEST.exists():
@@ -167,23 +165,22 @@ def main() -> int:
         album, name, url, path = job
         stem = safe_stem(name)
         thumb = OUT_THUMB / album / f'{stem}.webp'
-        view = OUT_VIEW / album / f'{stem}.webp'
 
         key = url or f'local:{album}/{name}'
         rel_thumb = '/' + thumb.relative_to(ROOT / 'public').as_posix()
-        rel_view = '/' + view.relative_to(ROOT / 'public').as_posix()
 
-        if not args.force and thumb.exists() and view.exists():
+        if not args.force and thumb.exists():
             with lock:
                 entry = manifest.get(key) or {}
                 # 尺寸信息可能缺（早先的产物），补一次
                 if not entry.get('w'):
                     try:
-                        with Image.open(view) as im:
+                        with Image.open(thumb) as im:
                             entry['w'], entry['h'] = im.size
                     except Exception:  # noqa: BLE001
                         entry.setdefault('w', 0)
-                entry.update(thumb=rel_thumb, view=rel_view)
+                entry.pop('view', None)
+                entry['thumb'] = rel_thumb
                 manifest[key] = entry
                 stats['skip'] += 1
             return
@@ -198,8 +195,7 @@ def main() -> int:
             return
 
         try:
-            ow, oh, tsize = encode(data, args.thumb, args.quality, thumb)
-            _, _, vsize = encode(data, args.view, max(args.quality, 76), view)
+            ow, oh, tsize = encode(data, args.width, args.quality, thumb)
         except Exception as exc:  # noqa: BLE001
             print(f'  ! 编码失败 {name} — {exc}')
             with lock:
@@ -209,13 +205,12 @@ def main() -> int:
         with lock:
             manifest[key] = {
                 'thumb': rel_thumb,
-                'view': rel_view,
                 'w': ow,
                 'h': oh,
             }
             stats['n'] += 1
             stats['raw'] += len(data)
-            stats['out'] += tsize + vsize
+            stats['out'] += tsize
             if stats['n'] % 10 == 0:
                 print(f'  已处理 {stats["n"]} 张…')
 
@@ -241,7 +236,7 @@ def main() -> int:
     )
     if stats['raw']:
         print(
-            f'  原图 {mb(stats["raw"])} → 两档合计 {mb(stats["out"])}'
+            f'  原图 {mb(stats["raw"])} → 缩略图 {mb(stats["out"])}'
             f'（约 1/{max(1, round(stats["raw"] / max(stats["out"], 1)))}）'
         )
     print(f'  清单：{MANIFEST.relative_to(ROOT)}')

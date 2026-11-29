@@ -15,12 +15,10 @@ import thumbManifest from '../content/thumbs.json'
  */
 
 export interface Photo {
-  /** 原图地址，只用于「下载原图」 */
+  /** 原图地址，只有点「加载原图」和下载时才用 */
   src: string
-  /** 网格用的缩略图（本地 WebP，约 25KB） */
+  /** 展示用的缩略图（站内 WebP，约 25KB），网格和看图器都用它 */
   thumb: string
-  /** 看图器用的预览图（本地 WebP，约 90KB） */
-  view: string
   /** 原图像素尺寸，清单里带的，不用等图加载 */
   width: number
   height: number
@@ -85,12 +83,11 @@ function nameOf(path: string): string {
 /**
  * 缩略图清单，由 `scripts/gen-thumbs.py` 生成。
  *
- * 键是原图地址，值里两档 WebP 都是站内静态文件。查不到就退回原图——
+ * 键是原图地址，值是站内 WebP 的路径和原图尺寸。查不到就退回原图——
  * 新加的照片在跑过 `pnpm gen:thumbs` 之前会走这条路，功能不受影响，只是慢。
  */
 interface Media {
   thumb: string
-  view: string
   w?: number
   h?: number
 }
@@ -101,17 +98,16 @@ function mediaOf(
   src: string,
   /** 清单里的键：外链是原图地址，本地文件是 `local:<相册>/<文件名>` */
   key = src,
-): Pick<Photo, 'thumb' | 'view' | 'width' | 'height'> {
+): Pick<Photo, 'thumb' | 'width' | 'height'> {
   const hit = media[key] ?? media[src]
   if (!hit) {
     if (import.meta.env.DEV) {
       console.warn(`[gallery] 缺少缩略图：${key}，先跑 pnpm gen:thumbs`)
     }
-    return { thumb: src, view: src, width: 0, height: 0 }
+    return { thumb: src, width: 0, height: 0 }
   }
   return {
     thumb: asset(hit.thumb),
-    view: asset(hit.view),
     width: hit.w ?? 0,
     height: hit.h ?? 0,
   }

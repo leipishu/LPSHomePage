@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import PhotoViewer from '@/components/PhotoViewer.vue'
 import { findAlbum } from '@/core/gallery'
-import { prefetchPhoto } from '@/core/photo-cache'
 import { formatDate } from '@/core/posts'
 import { href, navigate, route } from '@/core/router'
 import { copy, fill } from '@/core/site'
@@ -13,24 +12,6 @@ const album = computed(() => (route.value.slug ? findAlbum(route.value.slug) : u
 
 /** 打开的是第几张，-1 表示没开 */
 const viewing = ref(-1)
-
-/** 鼠标停在一格上超过 140ms 就把预览图拉下来，点开时基本已经就绪 */
-let warmTimer = 0
-let warmIndex = -1
-
-function warm(i: number): void {
-  if (warmIndex === i) return
-  warmIndex = i
-  window.clearTimeout(warmTimer)
-  const photo = album.value?.photos[i]
-  if (!photo || photo.view === photo.src) return
-  warmTimer = window.setTimeout(() => void prefetchPhoto(photo.view), 140)
-}
-
-function unwarm(): void {
-  warmIndex = -1
-  window.clearTimeout(warmTimer)
-}
 
 /** 图片加载完去掉扫光、淡入 */
 function onLoaded(event: Event): void {
@@ -78,8 +59,6 @@ function onError(event: Event): void {
         type="button"
         :aria-label="photo.caption || album.title"
         @click="viewing = i"
-        @pointerenter="warm(i)"
-        @pointerleave="unwarm"
       >
         <img
           :src="photo.thumb"
@@ -111,6 +90,10 @@ function onError(event: Event): void {
         downloading: text.gallery.downloading,
         info: text.gallery.info,
         hideInfo: text.gallery.hideInfo,
+        loadOriginal: text.gallery.loadOriginal,
+        loadingOriginal: text.gallery.loadingOriginal,
+        originalLoaded: text.gallery.originalLoaded,
+        loadFailed: text.gallery.loadFailed,
       }"
       @close="viewing = -1"
       @change="viewing = $event"

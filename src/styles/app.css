@@ -3960,7 +3960,7 @@ html[data-theme='light'] .dlg-scrim {
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
 }
 
-/* 预览图：等它到了再淡入，之前在它下面的是放大的缩略图 */
+/* 预览图：等它到了再淡入 */
 .viewer-photo {
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -3968,17 +3968,6 @@ html[data-theme='light'] .dlg-scrim {
 
 .viewer-photo.is-loaded {
   opacity: 1;
-}
-
-/* 垫底的缩略图：稍微放大一点把边缘糊住 */
-.viewer-poster {
-  filter: blur(7px);
-  transform: scale(1.015);
-  transition: opacity 0.24s ease;
-}
-
-.viewer-poster.is-off {
-  opacity: 0;
 }
 
 /* 翻页：按方向从侧面滑进来一点 */
@@ -4182,6 +4171,61 @@ html[data-theme='light'] .dlg-scrim {
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.62);
   overflow-wrap: anywhere;
+}
+
+/* 「加载原图」：默认只给缩略图，点了才去图床取，进度铺在按钮底下 */
+.viewer-original {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 9px 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.04);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.viewer-original > * {
+  position: relative;
+  z-index: 1;
+}
+
+.viewer-original:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.viewer-original.is-busy {
+  cursor: progress;
+}
+
+.viewer-original.is-done,
+.viewer-original:disabled {
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.48);
+  background: transparent;
+  opacity: 1;
+  cursor: default;
+}
+
+.viewer-original.is-failed {
+  border-color: rgba(255, 128, 128, 0.45);
+  color: #ffb4b4;
+}
+
+.viewer-original-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(255, 255, 255, 0.13);
+  transition: width 0.2s linear;
+  pointer-events: none;
 }
 
 .viewer-meta {
