@@ -8,14 +8,14 @@
     {
       "src": "/img/(.*)",
       "headers": {
-        "cache-control": "public, max-age=2592000, stale-while-revalidate=604800"
+        "cache-control": "public, max-age=86400, stale-while-revalidate=604800"
       },
       "continue": true
     },
     {
       "src": "/covers/(.*)",
       "headers": {
-        "cache-control": "public, max-age=2592000, stale-while-revalidate=604800"
+        "cache-control": "public, max-age=86400, stale-while-revalidate=604800"
       },
       "continue": true
     },
