@@ -392,8 +392,11 @@ function blogMeta(): Plugin {
       for (const tag of tags) {
         const tagged = posts.filter((post) => post.tags.includes(tag))
         const tagPath = `/tags/${encodeURIComponent(tag)}`
+        // 目录名用解码后的标签：托管方会先把 URL 解码再找文件，
+        // 写成 %E5%89%8D%E7%AB%AF 这种字面目录，线上请求 /tags/前端 会 404。
+        // canonical、sitemap、JSON-LD 里仍然是编码后的地址。
         await write(
-          tagPath,
+          `/tags/${tag}`,
           page({
             title: `${tag} — ${profile.name}`,
             description: `标签「${tag}」下的 ${tagged.length} 篇文章：${tagged
