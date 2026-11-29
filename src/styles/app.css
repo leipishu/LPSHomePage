@@ -1744,6 +1744,26 @@ html[data-theme='light'] .wm-text path {
 .post-hero {
   position: relative;
   overflow: hidden;
+  /* 向上顶到视口上沿，把导航栏占的那一条也铺满；补回 padding 让内容位置不变。
+     导航在页面顶部是透明的，所以横幅能直接透上来，不再像被一条横带截断。 */
+  margin-top: calc(var(--nav-h) * -1);
+  padding-top: var(--nav-h);
+}
+
+/* 导航栏文字压在封面上：顶部加一层底色渐隐，亮封面下名字和链接也读得清 */
+.post-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: calc(var(--nav-h) + 40px);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg) 82%, transparent) 0%,
+    color-mix(in srgb, var(--bg) 34%, transparent) 62%,
+    transparent 100%
+  );
 }
 
 .post-hero-bg {
