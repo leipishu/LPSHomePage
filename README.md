@@ -57,6 +57,7 @@
 | 框架 | Vue 3（`<script setup>` + Composition API） |
 | 语言 | TypeScript（strict，`vue-tsc` 全量检查） |
 | 构建 | Vite 6 |
+| 包管理 | pnpm 12（`pnpm-lock.yaml` 入库） |
 | Markdown | `marked` |
 | 代码高亮 | `highlight.js`（只注册用到的语言） |
 | 样式 | 原生 CSS + CSS 变量，无预处理器 |
@@ -111,14 +112,20 @@ src/
 
 ## 开发
 
+包管理器是 pnpm（版本钉在 `package.json` 的 `packageManager` 字段，Vercel 按它装）。
+
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # 类型检查 + 打包到 dist/
-npm run preview    # 预览构建结果
+pnpm install
+pnpm dev           # http://localhost:5173
+pnpm build         # 类型检查 + 打包到 dist/
+pnpm preview       # 预览构建结果，路由与线上一致
 ```
 
+`preview` 复刻了 `vercel.json` 的规则：命中 `dist` 里对应的静态页就返回那一份（标题、OG、canonical 都是这一页的），没命中返回 `404.html` 且状态码 404。所以 meta 和 404 都能在本地核对，不用等部署。
+
 `dev` 和 `build` 之前会自动跑 `scripts/gen-contributions.mjs`，抓一份 GitHub 贡献数据写进 `public/contributions.json`。
+
+**关于 `pnpm-workspace.yaml`**：pnpm 12 默认不执行依赖的安装脚本，`allowBuilds` 里逐项放行。目前只放行了 `esbuild`（Vite 打包依赖它校验平台二进制）。以后新增带 postinstall 的依赖，pnpm 会提示，把它加进这个文件即可；不写会导致构建时二进制缺失。
 
 这份文件只是**兜底快照**——页面在浏览器里会直接向 `github-contributions-api.jogruber.de` 要最新数据（免密钥、开了 CORS），缓存 10 分钟，所以平时不用为了刷新贡献图重新构建。取数顺序是：
 
@@ -199,9 +206,9 @@ summary: 一句话摘要，会出现在列表里。
 源图放在 `assets-src/logo-source.jpg`。脚本会裁到主体、按颜色分成墨色与暖色两层，再用洪水填充把笔锋里的白色高光并进墨色，同时让墨色避开被包住的暖色区域——这样中间那块黄色能从下面透出来，敞开的缺口也照常保留，并按固定步长采样出点阵，最后输出 `src/components/logo-paths.ts`：
 
 ```bash
-npm i -D potrace jimp
+pnpm add -D potrace jimp
 node scripts/trace-logo.mjs
-npm uninstall potrace jimp   # 产物已生成，依赖可以不留在项目里
+pnpm remove potrace jimp   # 产物已生成，依赖可以不留在项目里
 ```
 
 注意掩膜必须用纯白底：potrace 会把中灰也判成前景，整块吞掉。
@@ -222,7 +229,13 @@ node scripts/fetch-icons.mjs   # 编辑脚本里的 SOLID / BRANDS 列表
 
 ## 部署
 
-Vite 静态站点，`npm run build` 后把 `dist/` 交给静态托管。`vercel.json` 已写好 `framework: vite`、`outputDirectory: dist`，以及 SPA 回退的 rewrite——换托管方时记得补同样的规则，否则刷新子路径会 404。
+Vite 静态站点，`pnpm build` 后把 `dist/` 交给静态托管。构建期会为每条路由写一份 `index.html`，标题、描述、OG、canonical、JSON-LD 都在里面——直接打开 `/posts/<slug>` 拿到的是这一篇的静态页，不是空壳。
+
+`vercel.json` 已写好 `framework: vite`、`outputDirectory: dist`、`installCommand: pnpm install --frozen-lockfile`、`buildCommand: pnpm build`，路由规则是「先按文件系统找，找不到返回 `404.html` 并给 404」。换托管方时补同样的规则：不存在的地址要真返回 404，不要一律回退 `index.html`，否则无效地址会被当成有效页收进索引。
+
+`pnpm-lock.yaml` 必须入库——Vercel 靠它识别 pnpm 并跑 `--frozen-lockfile`，缺了会退回 npm 装依赖。改了 `package.json` 记得提交新锁文件，否则部署会因锁文件不同步直接失败。
+
+地址结尾的斜杠会在首次加载时抹掉（`/posts/x/` → `/posts/x`），外部链接、复制粘贴、目录索引都能正常打开。
 
 部署在子路径时，在 `vite.config.ts` 里加 `base: '/repo-name/'`。
 

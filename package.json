@@ -3,11 +3,12 @@
   "private": true,
   "version": "3.0.0",
   "type": "module",
+  "packageManager": "pnpm@12.11.2",
   "scripts": {
     "gen:contrib": "node scripts/gen-contributions.mjs",
-    "predev": "npm run gen:contrib",
+    "predev": "node scripts/gen-contributions.mjs",
     "dev": "vite",
-    "prebuild": "npm run gen:contrib",
+    "prebuild": "node scripts/gen-contributions.mjs",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit"

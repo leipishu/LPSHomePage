@@ -10,7 +10,7 @@
  * 输出到 src/components/logo-paths.ts。墨色层的子路径在运行时拆，用于组装动画。
  *
  * 只在换 logo 时手动跑：
- *   npm i -D potrace jimp
+ *   pnpm add -D potrace jimp
  *   node scripts/trace-logo.mjs
  */
 import { mkdir, writeFile } from 'node:fs/promises'

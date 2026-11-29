@@ -1,0 +1,4 @@
+# pnpm 12 默认不执行依赖的构建脚本，需要逐项放行。
+# 这里只有 esbuild 需要：它的安装脚本负责校验/补齐平台二进制（Vite 打包用）。
+allowBuilds:
+  esbuild: true
