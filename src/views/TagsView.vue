@@ -113,7 +113,7 @@ watch(current, () => {
       </h1>
       <p class="list-lede">{{ fill(text.tags.lede, { n: list.length }) }}</p>
 
-      <div v-if="list.length" class="year-group">
+      <div v-if="list.length" v-reveal class="year-group">
         <PostList :posts="list" />
       </div>
       <p v-else class="empty">{{ text.tags.empty }}</p>

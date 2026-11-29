@@ -10,7 +10,7 @@ defineProps<{ posts: Post[] }>()
 
 <template>
   <ul class="post-cards">
-    <li v-for="(post, i) in posts" :key="post.slug" v-reveal="i * 45" class="post-card">
+    <li v-for="post in posts" :key="post.slug" class="post-card">
       <a
         class="post-card-link"
         :href="href(`/posts/${post.slug}`)"

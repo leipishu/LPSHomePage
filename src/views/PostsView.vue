@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import Icon from '@/components/Icon.vue'
 import PostCards from '@/components/PostCards.vue'
 import PostList from '@/components/PostList.vue'
+import { prefersReducedMotion } from '@/core/env'
 import { allPosts, allTags, filterPosts, type Post } from '@/core/posts'
 import { route, setQuery } from '@/core/router'
 import { copy, fill } from '@/core/site'
@@ -17,7 +18,12 @@ function parseTags(raw: string | undefined): string[] {
 
 /** 视图：默认卡片，选择记在本地 */
 const VIEW_KEY = 'leipishu:posts-view'
+/** 按钮高亮与持久化用的值，点击立即生效 */
 const mode = ref<'grid' | 'list'>(readMode())
+/** 实际渲染的视图，等旧内容淡出之后才切，避免高度突变被看见 */
+const shown = ref<'grid' | 'list'>(mode.value)
+const collectionEl = ref<HTMLElement | null>(null)
+let swapTimer = 0
 
 function readMode(): 'grid' | 'list' {
   try {
@@ -28,12 +34,32 @@ function readMode(): 'grid' | 'list' {
 }
 
 function setMode(next: 'grid' | 'list'): void {
+  if (next === mode.value) return
   mode.value = next
   try {
     localStorage.setItem(VIEW_KEY, next)
   } catch {
     // 隐私模式存不了就算了
   }
+
+  const el = collectionEl.value
+  // 减少动态效果、列表为空、或容器还没挂上：直接换
+  if (!el || !results.value.length || prefersReducedMotion()) {
+    shown.value = next
+    return
+  }
+
+  // 先淡出，换完再淡入：高度变化落在不可见的那一帧
+  window.clearTimeout(swapTimer)
+  el.classList.add('is-swapping')
+  swapTimer = window.setTimeout(() => {
+    shown.value = next
+    void nextTick(() => {
+      // 先让新内容以透明态落一次样式，撤掉类才会真的过渡
+      void el.offsetHeight
+      el.classList.remove('is-swapping')
+    })
+  }, 160)
 }
 
 const query = ref(route.value.query.q ?? '')
@@ -65,7 +91,10 @@ watch(
   { deep: true },
 )
 
-onUnmounted(() => window.clearTimeout(timer))
+onUnmounted(() => {
+  window.clearTimeout(timer)
+  window.clearTimeout(swapTimer)
+})
 
 function toggleTag(name: string): void {
   const i = selected.value.indexOf(name)
@@ -148,14 +177,16 @@ function reset(): void {
       </div>
     </div>
 
-    <div v-for="(group, gi) in groups" :key="group[0]" v-reveal="gi * 60" class="year-group">
-      <p class="year-label">{{ group[0] }}</p>
-      <PostCards v-if="mode === 'grid'" :posts="group[1]" />
-      <PostList v-else :posts="group[1]" />
-    </div>
+    <div ref="collectionEl" class="post-collection">
+      <div v-for="(group, gi) in groups" :key="group[0]" v-reveal="gi * 60" class="year-group">
+        <p class="year-label">{{ group[0] }}</p>
+        <PostCards v-if="shown === 'grid'" :posts="group[1]" />
+        <PostList v-else :posts="group[1]" />
+      </div>
 
-    <p v-if="!results.length" class="empty">
-      {{ text.posts.empty }}
-    </p>
+      <p v-if="!results.length" class="empty">
+        {{ text.posts.empty }}
+      </p>
+    </div>
   </div>
 </template>

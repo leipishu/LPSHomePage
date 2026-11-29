@@ -9,9 +9,8 @@ defineProps<{ posts: Post[] }>()
 <template>
   <ul class="post-list">
     <li
-      v-for="(post, i) in posts"
+      v-for="post in posts"
       :key="post.slug"
-      v-reveal="i * 45"
       class="post-row"
     >
       <a

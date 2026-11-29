@@ -2506,6 +2506,22 @@ html[data-theme='light'] .wm-text path {
   margin-top: 48px;
 }
 
+/* 卡片 / 列表切换：先淡出、换完再淡入，高度变化落在不可见的那一帧 */
+.post-collection {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.post-collection.is-swapping {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-collection {
+    transition: none;
+  }
+}
+
 .year-label {
   margin-bottom: 4px;
   font-family: var(--mono);
