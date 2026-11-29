@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
@@ -576,8 +577,51 @@ ${entries
   }
 }
 
+/**
+ * `vite preview` 也要返回构建期写好的那批静态页。
+ *
+ * 预览默认按 SPA 处理：任何路径都回退根 index.html，于是本地看到的标题、
+ * OG、canonical、JSON-LD 全是首页那一份，和 Vercel 上对不上，也就没法在
+ * 本地验证预渲染。这里按 vercel.json 的规则重放一遍：命中 dist 里对应
+ * 目录就返回那一份，没命中就返回 404.html 并带上 404 状态码。
+ */
+function previewRoutes(): Plugin {
+  const dist = join(root, 'dist')
+  return {
+    name: 'blog-preview-routes',
+    configurePreviewServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const [rawPath] = (req.url ?? '/').split('?')
+        // 带扩展名的是静态资源，交给后面的中间件
+        if (/\.[^/]+$/.test(rawPath)) return next()
+
+        let file: string
+        try {
+          // 结尾斜杠与线上一致：/posts/x/ 当 /posts/x 处理
+          const path = rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath
+          file = join(dist, decodeURIComponent(path), 'index.html')
+        } catch {
+          return next()
+        }
+
+        const hit = file.startsWith(dist) && existsSync(file)
+        const target = hit ? file : join(dist, '404.html')
+        if (!existsSync(target)) return next()
+
+        try {
+          res.statusCode = hit ? 200 : 404
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(await readFile(target, 'utf8'))
+        } catch {
+          next()
+        }
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [vue(), blogMeta()],
+  plugins: [vue(), blogMeta(), previewRoutes()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

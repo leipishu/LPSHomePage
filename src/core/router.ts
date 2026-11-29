@@ -34,10 +34,16 @@ function parseQuery(raw: string): Record<string, string> {
   return out
 }
 
+/** 去掉结尾多余的斜杠，根路径保留。`/posts/x/` 与 `/posts/x` 是同一条路由 */
+function trimSlash(path: string): string {
+  return path.length > 1 ? path.replace(/\/+$/, '') : path
+}
+
 function parse(pathAndQuery: string): Route {
   const raw = pathAndQuery || '/'
   const [pathPart, queryPart] = raw.split('?')
-  const path = pathPart || '/'
+  // 外部链接、复制粘贴、托管方的目录索引都会带结尾斜杠，先归一化再匹配
+  const path = trimSlash(pathPart || '/')
   const query = parseQuery(queryPart ?? '')
 
   if (path === '/' || path === '') return { name: 'home', query }
@@ -99,7 +105,16 @@ export function setQuery(query: Record<string, string>): void {
 }
 
 export function initRouter(): void {
-  if (legacy) history.replaceState(null, '', href(legacy))
+  if (legacy) {
+    history.replaceState(null, '', href(legacy))
+  } else {
+    // 地址栏里的结尾斜杠顺手收掉：之后 navigate / setQuery 拿 here() 做比较时才是同一个串
+    const [path, search] = here().split('?')
+    const clean = trimSlash(path)
+    if (clean !== path) {
+      history.replaceState(null, '', href(`${clean}${search ? `?${search}` : ''}`))
+    }
+  }
 
   // 前进/后退交给浏览器，滚动位置由它恢复
   window.addEventListener('popstate', () => {

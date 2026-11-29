@@ -13,7 +13,7 @@
 关于  /about       简介、链接、技能与贡献卡片
 ```
 
-路由用 history 模式（`/posts?tag=Rust`），地址干净、可以直接分享。代价是托管方要把未知路径回退到 `index.html`——`vercel.json` 里已经配好 rewrite，并且排除了 `assets/`、`config.json`、`contributions.json`、`favicon.ico`。旧的 `#/posts/xxx` 链接会在首次加载时自动换成新地址。
+路由用 history 模式（`/posts?tag=Rust`），地址干净、可以直接分享。每条路由在构建期都有一份自己的静态 HTML，所以直接访问子路径不会 404，也不依赖托管方的 SPA 回退；只有真正不存在的地址才落到 `404.html`。结尾斜杠（`/posts/x/`）会被抹平，旧的 `#/posts/xxx` 链接会在首次加载时自动换成新地址。
 
 ## 特性
 
