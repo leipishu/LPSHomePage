@@ -1,19 +1,25 @@
 /**
  * 图片缓存。
  *
- * 相册的图都在图床上，响应头给了 `max-age` 500 天，但一张几 MB、一个相册上百张，
- * 浏览器的磁盘缓存装不下就会自己清。这里用 Cache Storage 单独存一份：
- *   - 命中直接读本地，不碰网络；
+ * 看图器里显示的是本地预览图（`/img/view/*.webp`，约 90KB），不是图床原图。
+ * 浏览器 HTTP 缓存已经够快，这里再单独存一份 Cache Storage，好处是：
+ *   - 命中直接读本地，连 304 往返都省了，翻回看过的图是零延迟；
  *   - 总大小超过预算时，按「最久没用」删，不会无限涨。
  *
- * 只缓存看图器里真正看过的图。网格里那几百张交给浏览器缓存和懒加载，
- * 全部塞进 Cache Storage 会把配额吃光。
+ * 只缓存真正看过的图。网格里的缩略图是同源静态文件、带长缓存头，
+ * 交给浏览器就行，没必要再占一份配额。
  */
 
-const CACHE_NAME = 'photos-v1'
-/** 上限 150MB：大约 40 张 3.7MB 的截图，够回看一个相册 */
-const BUDGET = 150 * 1024 * 1024
+const CACHE_NAME = 'photos-v2'
+/** v1 存的是几 MB 的原图，换了预览图之后整份作废 */
+const LEGACY_CACHE = 'photos-v1'
+/** 上限 120MB：按 90KB 一张算，够存一千三百多张 */
+const BUDGET = 120 * 1024 * 1024
 const INDEX_KEY = 'leipishu:photo-cache'
+
+/** 同一张图正在下载时复用同一个 Promise，避免预取和正片重复请求 */
+const inflight = new Map<string, Promise<Blob | null>>()
+let legacyCleared = false
 
 interface Entry {
   size: number
@@ -41,7 +47,18 @@ function writeIndex(index: Index): void {
 async function openCache(): Promise<Cache | null> {
   if (typeof caches === 'undefined') return null
   try {
-    return await caches.open(CACHE_NAME)
+    const cache = await caches.open(CACHE_NAME)
+    if (!legacyCleared) {
+      legacyCleared = true
+      // 老版本缓存的是原图，一份能占上百 MB，直接丢掉
+      void caches.delete(LEGACY_CACHE).catch(() => false)
+      try {
+        localStorage.removeItem(INDEX_KEY)
+      } catch {
+        // ignore
+      }
+    }
+    return cache
   } catch {
     return null
   }
@@ -124,11 +141,23 @@ export async function photoSrc(src: string): Promise<string> {
 }
 
 /** 预取：翻页前先把下一张拉下来，命中缓存就什么都不做 */
-export async function prefetchPhoto(src: string): Promise<void> {
-  const cache = await openCache()
-  if (!cache) return
-  if (await cache.match(src)) return
-  await store(cache, src)
+export function prefetchPhoto(src: string): Promise<void> {
+  const running = inflight.get(src)
+  if (running) return running.then(() => undefined)
+
+  const task = (async () => {
+    const cache = await openCache()
+    if (!cache) return null
+    if (await cache.match(src)) return null
+    return store(cache, src)
+  })()
+
+  inflight.set(src, task)
+  return task
+    .then(() => undefined)
+    .finally(() => {
+      inflight.delete(src)
+    })
 }
 
 /** 清空缓存，留给以后可能加的设置项 */

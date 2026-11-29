@@ -55,8 +55,23 @@ const loading = ref(true)
 /** 翻页方向，决定入场动画从哪边滑进来 */
 const dir = ref<'next' | 'prev' | ''>('')
 
-/** 图片实际像素尺寸，加载完才知道 */
-const dims = ref('')
+/** 原图尺寸直接读清单，不用等图加载 */
+const dims = computed(() =>
+  photo.value?.width ? `${photo.value.width} × ${photo.value.height}` : '',
+)
+
+/**
+ * 画框的宽高比。缩略图和预览图都塞进同一个画框里，
+ * 尺寸由画框决定，两档图之间切换不会跳大小。
+ */
+const ratio = computed(() => {
+  const p = photo.value
+  if (!p?.width || !p.height) return 1.5
+  return Math.round((p.width / p.height) * 1000) / 1000
+})
+
+/** 缩略图：网格里已经下过，点开时基本都在缓存里，先铺上去垫着 */
+const posterSrc = computed(() => photo.value?.thumb ?? '')
 
 /** 实际交给 <img> 的地址：命中缓存是 blob URL，否则是原地址 */
 const shownSrc = ref('')
@@ -69,27 +84,24 @@ let token = 0
 /** 远程图下载中，按钮换成「下载中…」 */
 const busy = ref(false)
 
-function onLoad(event: Event): void {
-  const img = event.target as HTMLImageElement
+function onLoad(): void {
   loading.value = false
-  if (img.naturalWidth) dims.value = `${img.naturalWidth} × ${img.naturalHeight}`
 
   if (pendingRevoke) {
     URL.revokeObjectURL(pendingRevoke)
     pendingRevoke = ''
   }
 
-  // 图已经进 HTTP 缓存，搬进 Cache Storage 不产生第二次请求；
+  // 预览图已经进了 HTTP 缓存，搬进 Cache Storage 不产生第二次请求；
   // 顺手把下一张也备好，翻页不用等。
   const list = props.photos
-  if (list.length < 2) {
-    void prefetchPhoto(photo.value.src)
-    return
-  }
-  void prefetchPhoto(photo.value.src)
+  const current = photo.value
+  if (!current) return
+  void prefetchPhoto(current.view)
+  if (list.length < 2) return
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
   if (!connection?.saveData) {
-    void prefetchPhoto(list[(props.index + 1) % list.length].src)
+    void prefetchPhoto(list[(props.index + 1) % list.length].view)
   }
 }
 
@@ -113,11 +125,10 @@ watch(
   (value) => {
     if (value < 0) return
     loading.value = true
-    dims.value = ''
     busy.value = false
     shownSrc.value = ''
     const target = props.photos[value]
-    if (target) void show(target.src)
+    if (target) void show(target.view)
   },
   { immediate: true },
 )
@@ -204,23 +215,41 @@ onUnmounted(() => {
         aria-modal="true"
         @click="emit('close')"
       >
-        <div class="viewer-stage">
-          <div v-if="loading" class="viewer-loader" aria-hidden="true">
+        <div class="viewer-stage" :style="{ '--ar': ratio }">
+          <div v-if="loading && !posterSrc" class="viewer-loader" aria-hidden="true">
             <i /><i /><i />
           </div>
-          <img
-            v-if="shownSrc"
-            :key="shownSrc"
-            :src="shownSrc"
-            :alt="photo.caption"
-            :class="{
-              'is-loaded': !loading,
-              'is-next': dir === 'next',
-              'is-prev': dir === 'prev',
-            }"
-            @click.stop
-            @load="onLoad"
-          >
+
+          <div class="viewer-figure">
+            <!-- 缩略图先顶上：网格里已经下过，几乎不用等，视觉上就是「秒开」 -->
+            <img
+              v-if="posterSrc"
+              class="viewer-poster"
+              :class="{ 'is-off': !loading }"
+              :src="posterSrc"
+              alt=""
+              aria-hidden="true"
+              draggable="false"
+              @click.stop
+            >
+
+            <img
+              v-if="shownSrc"
+              class="viewer-photo"
+              :key="shownSrc"
+              :src="shownSrc"
+              :alt="photo.caption"
+              :class="{
+                'is-loaded': !loading,
+                'is-next': dir === 'next',
+                'is-prev': dir === 'prev',
+              }"
+              decoding="async"
+              fetchpriority="high"
+              @click.stop
+              @load="onLoad"
+            >
+          </div>
 
           <button
             v-if="many"

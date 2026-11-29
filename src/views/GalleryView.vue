@@ -31,7 +31,7 @@ function onLoaded(event: Event): void {
       >
         <span class="album-cover">
           <img
-            :src="album.photos[0].src"
+            :src="album.photos[0].thumb"
             :alt="album.title"
             loading="lazy"
             decoding="async"

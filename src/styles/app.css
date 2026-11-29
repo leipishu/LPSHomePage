@@ -3863,8 +3863,8 @@ html[data-theme='light'] .dlg-scrim {
 
   .viewer-enter-active,
   .viewer-leave-active,
-  .viewer-enter-active .viewer-stage img,
-  .viewer-leave-active .viewer-stage img {
+  .viewer-enter-active .viewer-photo,
+  .viewer-leave-active .viewer-photo {
     transition: none;
   }
 
@@ -3912,23 +3912,24 @@ html[data-theme='light'] .dlg-scrim {
   opacity: 0;
 }
 
-.viewer-enter-active .viewer-stage img {
+.viewer-enter-active .viewer-photo {
   transition: transform 0.42s var(--ease), opacity 0.3s ease;
 }
 
-.viewer-enter-from .viewer-stage img {
+.viewer-enter-from .viewer-photo {
   transform: scale(0.955);
 }
 
-.viewer-leave-active .viewer-stage img {
+.viewer-leave-active .viewer-photo {
   transition: transform 0.22s ease, opacity 0.2s ease;
 }
 
-.viewer-leave-to .viewer-stage img {
+.viewer-leave-to .viewer-photo {
   transform: scale(0.985);
 }
 
 .viewer-stage {
+  --stage-h: 86vh;
   position: absolute;
   inset: 0;
   display: grid;
@@ -3938,18 +3939,46 @@ html[data-theme='light'] .dlg-scrim {
   transition: padding-right 0.36s var(--ease);
 }
 
-.viewer-stage img {
-  max-width: 100%;
-  max-height: 86vh;
+/*
+ * 画框按原图宽高比算死，缩略图和预览图都铺满它。
+ * 两档图比例一致，所以从虚化的缩略图切到清晰的预览图时不会跳大小。
+ */
+.viewer-figure {
+  width: min(100%, calc(var(--stage-h) * var(--ar, 1.5)));
+  aspect-ratio: var(--ar, 1.5);
+  display: grid;
+  place-items: center;
+}
+
+.viewer-figure img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   border-radius: 4px;
   cursor: default;
-  opacity: 0;
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* 预览图：等它到了再淡入，之前在它下面的是放大的缩略图 */
+.viewer-photo {
+  opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.viewer-stage img.is-loaded {
+.viewer-photo.is-loaded {
   opacity: 1;
+}
+
+/* 垫底的缩略图：稍微放大一点把边缘糊住 */
+.viewer-poster {
+  filter: blur(7px);
+  transform: scale(1.015);
+  transition: opacity 0.24s ease;
+}
+
+.viewer-poster.is-off {
+  opacity: 0;
 }
 
 /* 翻页：按方向从侧面滑进来一点 */
@@ -4218,15 +4247,12 @@ html[data-theme='light'] .dlg-scrim {
   }
 
   .viewer-stage {
+    --stage-h: 52vh;
     position: relative;
     inset: auto;
     flex: 1;
     min-height: 0;
     padding: 3vh 10px;
-  }
-
-  .viewer-stage img {
-    max-height: 52vh;
   }
 
   .viewer-info {

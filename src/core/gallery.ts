@@ -1,4 +1,6 @@
+import { asset } from './env'
 import { renderMarkdown } from './markdown'
+import thumbManifest from '../content/thumbs.json'
 
 /**
  * 图片集。
@@ -13,7 +15,15 @@ import { renderMarkdown } from './markdown'
  */
 
 export interface Photo {
+  /** 原图地址，只用于「下载原图」 */
   src: string
+  /** 网格用的缩略图（本地 WebP，约 25KB） */
+  thumb: string
+  /** 看图器用的预览图（本地 WebP，约 90KB） */
+  view: string
+  /** 原图像素尺寸，清单里带的，不用等图加载 */
+  width: number
+  height: number
   /** 一句话标题，显示在看图器顶部 */
   caption: string
   /** 长说明，显示在右侧信息栏 */
@@ -72,6 +82,41 @@ function nameOf(path: string): string {
   return (path.split('/').pop() ?? '').split('?')[0]
 }
 
+/**
+ * 缩略图清单，由 `scripts/gen-thumbs.py` 生成。
+ *
+ * 键是原图地址，值里两档 WebP 都是站内静态文件。查不到就退回原图——
+ * 新加的照片在跑过 `pnpm gen:thumbs` 之前会走这条路，功能不受影响，只是慢。
+ */
+interface Media {
+  thumb: string
+  view: string
+  w?: number
+  h?: number
+}
+
+const media = thumbManifest as Record<string, Media>
+
+function mediaOf(
+  src: string,
+  /** 清单里的键：外链是原图地址，本地文件是 `local:<相册>/<文件名>` */
+  key = src,
+): Pick<Photo, 'thumb' | 'view' | 'width' | 'height'> {
+  const hit = media[key] ?? media[src]
+  if (!hit) {
+    if (import.meta.env.DEV) {
+      console.warn(`[gallery] 缺少缩略图：${key}，先跑 pnpm gen:thumbs`)
+    }
+    return { thumb: src, view: src, width: 0, height: 0 }
+  }
+  return {
+    thumb: asset(hit.thumb),
+    view: asset(hit.view),
+    width: hit.w ?? 0,
+    height: hit.h ?? 0,
+  }
+}
+
 function albumPhotos(slug: string, meta: AlbumMeta): Photo[] {
   const local = Object.entries(files)
     .filter(([path]) => path.startsWith(`../assets/gallery/${slug}/`))
@@ -81,6 +126,7 @@ function albumPhotos(slug: string, meta: AlbumMeta): Photo[] {
   if (!meta.photos?.length) {
     return local.map(([path, src]) => ({
       src,
+      ...mediaOf(src, `local:${slug}/${nameOf(path)}`),
       caption: captionOf(nameOf(path)),
       description: '',
       taken: '',
@@ -98,6 +144,7 @@ function albumPhotos(slug: string, meta: AlbumMeta): Photo[] {
       if (!src) return null
       return {
         src,
+        ...mediaOf(src, item.url ? src : `local:${slug}/${item.file}`),
         caption: item.caption ?? (item.file ? captionOf(item.file) : ''),
         description: item.description ?? '',
         taken: item.taken ?? '',
