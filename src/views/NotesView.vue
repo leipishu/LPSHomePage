@@ -26,7 +26,7 @@ const notes = allNotes()
             <a
               v-for="tag in note.tags"
               :key="tag"
-              class="tag-chip is-on"
+              class="tag-chip"
               :href="href(`/tags/${encodeURIComponent(tag)}`)"
               @click.prevent="navigate(`/tags/${encodeURIComponent(tag)}`)"
             >

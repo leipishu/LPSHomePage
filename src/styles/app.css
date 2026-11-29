@@ -1128,14 +1128,98 @@ html[data-theme='light'] .wm-text path {
   padding-top: 3px;
 }
 
-.tag {
-  display: inline-block;
-  padding: 2px 9px;
+/*
+ * 标签胶囊：默认无色。描边 + 次级文字，靠 # 和等宽计数保证辨识度，
+ * 不靠颜色抢注意力。强调色只留给两处——文章横幅和动态页，
+ * 那里标签是内容的一部分；其余位置只在悬停时借用。
+ * 标签云（/tags 词云）是另一套，走 .cloud-word。
+ */
+.tag,
+.tag-chip,
+.bento-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 0.6875rem;
-  color: var(--muted);
+  background: transparent;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--fg-2);
   white-space: nowrap;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tag::before,
+.tag-chip::before,
+.bento-tag::before {
+  content: '#';
+  color: var(--muted);
+}
+
+/* 只有可点击的胶囊响应指针，卡片里的静态标签不参与 */
+a.tag-chip:hover,
+button.tag-chip:hover,
+a.bento-tag:hover,
+.tag-btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--accent);
+}
+
+a.tag-chip:hover::before,
+button.tag-chip:hover::before,
+a.bento-tag:hover::before,
+.tag-btn:hover::before {
+  color: var(--accent);
+}
+
+/* 选中态：唯一保留强调色的导航型标签，一眼能看出在筛哪个 */
+.tag-chip.is-on,
+.tag-chip.is-on:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tag-chip.is-on::before {
+  color: inherit;
+  opacity: 0.55;
+}
+
+/* 计数跟在标签后面，等宽数字，别和标签文字抢注意力 */
+.tag-count,
+.bento-tag-count {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--fg) 52%, transparent);
+}
+
+.tag-chip.is-on .tag-count {
+  color: color-mix(in srgb, var(--accent-ink) 62%, transparent);
+}
+
+/* 文章横幅与动态页：标签属于正文，保持强调色 */
+.post-hero-tags .tag,
+.note-tags .tag-chip {
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  color: var(--fg);
+}
+
+.post-hero-tags .tag::before,
+.note-tags .tag-chip::before {
+  color: var(--accent);
+  opacity: 0.75;
+}
+
+.post-hero-tags .tag:hover,
+.note-tags .tag-chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--accent);
 }
 
 /* ── 贡献图 ────────────────────────────────────────────── */
@@ -1841,29 +1925,6 @@ html[data-theme='light'] .wm-text path {
   margin-top: 26px;
 }
 
-/* 横幅里的标签做得更实一些，别和正文小字混在一起 */
-.post-hero-tags .tag {
-  padding: 5px 13px;
-  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
-  font-size: 0.75rem;
-  color: var(--fg);
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.post-hero-tags .tag::before {
-  content: '#';
-  margin-right: 4px;
-  color: var(--accent);
-  opacity: 0.75;
-}
-
-.post-hero-tags .tag:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
-  color: var(--accent);
-}
-
 /* 画框：白边、微倾斜，hover 回正一点 */
 .post-hero-frame {
   flex-shrink: 0;
@@ -1947,14 +2008,9 @@ html[data-theme='light'] .wm-text path {
   gap: 6px;
 }
 
+/* 横幅里的标签是按钮，光标和可点击性单独补一下，样式走上面那套 */
 .tag-btn {
   cursor: pointer;
-  transition: color 0.18s ease, border-color 0.18s ease;
-}
-
-.tag-btn:hover {
-  color: var(--fg);
-  border-color: var(--line-2);
 }
 
 .toc {
@@ -2676,39 +2732,6 @@ html[data-theme='light'] .wm-text path {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.tag-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  color: var(--fg-2);
-  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.tag-chip:hover {
-  color: var(--fg);
-  border-color: var(--line-2);
-}
-
-.tag-chip.is-on {
-  color: var(--bg);
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.tag-count {
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  color: var(--muted);
-}
-
-.tag-chip.is-on .tag-count {
-  color: color-mix(in srgb, var(--bg) 72%, transparent);
 }
 
 .filter-summary {
@@ -3629,11 +3652,6 @@ html[data-theme='light'] .dlg-scrim {
   margin-top: 10px;
 }
 
-.note-tags .tag-chip {
-  padding: 2px 8px;
-  font-size: 0.6875rem;
-}
-
 /* 悬浮出现锚点，和文章标题一个规则 */
 .note-anchor {
   position: absolute;
@@ -4418,42 +4436,12 @@ html[data-theme='light'] .dlg-scrim {
   white-space: nowrap;
 }
 
-/* 标签：胶囊列表 */
+/* 标签：胶囊列表（胶囊样式走全局那套） */
 .bento-tag-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-content: space-between;
-}
-
-.bento-tag {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  color: var(--fg-2);
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.bento-tag:hover {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
-.bento-tag-hash {
-  font-family: var(--mono);
-  font-size: 0.6875rem;
-  color: var(--muted);
-}
-
-.bento-tag-count {
-  font-family: var(--mono);
-  font-size: 0.625rem;
-  color: var(--muted);
 }
 
 /* 卡片里的文章行收窄：去掉标签列，日期压窄 */
@@ -4709,10 +4697,11 @@ html[data-theme='light'] .dlg-scrim {
 }
 
 .post-card-title {
-  font-size: 1.0625rem;
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.4;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-wrap: pretty;
   transition: color 0.2s ease;
 }
 

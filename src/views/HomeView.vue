@@ -215,7 +215,7 @@ onUnmounted(() => {
                 :href="href(`/tags/${encodeURIComponent(item.tag)}`)"
                 @click.prevent="navigate(`/tags/${encodeURIComponent(item.tag)}`)"
               >
-                <span class="bento-tag-hash" aria-hidden="true">#</span>{{ item.tag }}
+                {{ item.tag }}
                 <span class="bento-tag-count">{{ item.count }}</span>
               </a>
             </div>
