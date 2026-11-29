@@ -24,4 +24,4 @@ assets-src/cdp*/
 assets-src/shots/
 assets-src/*.png
 assets-src/*.html
-scripts/.shot.mjs
+scripts/.shot*.mjs

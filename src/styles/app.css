@@ -3476,13 +3476,18 @@ html[data-theme='light'] .dlg-scrim {
 }
 
 .lightbox {
+  --lb-scrim: rgba(0, 0, 0, 0.82);
+  --lb-close-fg: #f5f5f7;
+  --lb-close-bg: rgba(255, 255, 255, 0.1);
+  --lb-close-bg-hover: rgba(255, 255, 255, 0.2);
+  --lb-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
   position: fixed;
   inset: 0;
   z-index: 400;
   display: grid;
   place-items: center;
   padding: 4vh 4vw;
-  background: rgba(0, 0, 0, 0.82);
+  background: var(--lb-scrim);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   cursor: zoom-out;
@@ -3492,7 +3497,15 @@ html[data-theme='light'] .dlg-scrim {
   max-width: 100%;
   max-height: 92vh;
   border-radius: 8px;
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  box-shadow: var(--lb-shadow);
+}
+
+html[data-theme='light'] .lightbox {
+  --lb-scrim: rgba(250, 250, 252, 0.92);
+  --lb-close-fg: #1d1d1f;
+  --lb-close-bg: rgba(0, 0, 0, 0.06);
+  --lb-close-bg-hover: rgba(0, 0, 0, 0.12);
+  --lb-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.35);
 }
 
 .lightbox-close {
@@ -3504,13 +3517,13 @@ html[data-theme='light'] .dlg-scrim {
   width: 34px;
   height: 34px;
   border-radius: 999px;
-  color: #f5f5f7;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--lb-close-fg);
+  background: var(--lb-close-bg);
   transition: background-color 0.2s ease;
 }
 
 .lightbox-close:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--lb-close-bg-hover);
 }
 
 .lightbox-enter-active,
@@ -3888,17 +3901,67 @@ html[data-theme='light'] .dlg-scrim {
 
 .viewer {
   --panel: 340px;
+
+  /* 配色跟着主题走：深色是默认值，浅色在下面整组覆盖 */
+  --v-bg: rgba(0, 0, 0, 0.96);
+  --v-panel: rgba(0, 0, 0, 0.6);
+  --v-line: rgba(255, 255, 255, 0.09);
+  --v-rule: rgba(255, 255, 255, 0.07);
+  --v-fg: #f5f5f7;
+  --v-fg-2: rgba(255, 255, 255, 0.62);
+  --v-value: rgba(255, 255, 255, 0.72);
+  --v-muted: rgba(255, 255, 255, 0.4);
+  --v-faint: rgba(255, 255, 255, 0.38);
+  --v-btn: rgba(255, 255, 255, 0.08);
+  --v-btn-hover: rgba(255, 255, 255, 0.18);
+  --v-btn-line: rgba(255, 255, 255, 0.16);
+  --v-btn-line-hover: rgba(255, 255, 255, 0.32);
+  --v-btn-soft: rgba(255, 255, 255, 0.04);
+  --v-btn-soft-hover: rgba(255, 255, 255, 0.1);
+  --v-fill: rgba(255, 255, 255, 0.13);
+  --v-on-bg: rgba(255, 255, 255, 0.82);
+  --v-on-bg-hover: #ffffff;
+  --v-on-fg: #0c0c0b;
+  --v-danger: #ffb4b4;
+  --v-danger-line: rgba(255, 128, 128, 0.45);
+  --v-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
   position: fixed;
   inset: 0;
   z-index: 400;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.96);
+  background: var(--v-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 .viewer.is-collapsed {
   --panel: 0px;
+}
+
+/* 浅色主题：结构不动，底色翻成浅色、文字反色 */
+html[data-theme='light'] .viewer {
+  --v-bg: rgba(250, 250, 252, 0.94);
+  --v-panel: rgba(255, 255, 255, 0.72);
+  --v-line: rgba(0, 0, 0, 0.1);
+  --v-rule: rgba(0, 0, 0, 0.08);
+  --v-fg: #1d1d1f;
+  --v-fg-2: rgba(29, 29, 31, 0.66);
+  --v-value: rgba(29, 29, 31, 0.78);
+  --v-muted: rgba(29, 29, 31, 0.46);
+  --v-faint: rgba(29, 29, 31, 0.42);
+  --v-btn: rgba(0, 0, 0, 0.06);
+  --v-btn-hover: rgba(0, 0, 0, 0.12);
+  --v-btn-line: rgba(0, 0, 0, 0.14);
+  --v-btn-line-hover: rgba(0, 0, 0, 0.3);
+  --v-btn-soft: rgba(0, 0, 0, 0.03);
+  --v-btn-soft-hover: rgba(0, 0, 0, 0.07);
+  --v-fill: rgba(0, 0, 0, 0.09);
+  --v-on-bg: rgba(29, 29, 31, 0.88);
+  --v-on-bg-hover: #1d1d1f;
+  --v-on-fg: #ffffff;
+  --v-danger: #b3261e;
+  --v-danger-line: rgba(179, 38, 30, 0.4);
+  --v-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.4);
 }
 
 /* 打开：整体淡入，图轻微放大；关闭反过来，快一点 */
@@ -3957,7 +4020,7 @@ html[data-theme='light'] .dlg-scrim {
   object-fit: contain;
   border-radius: 4px;
   cursor: default;
-  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.9);
+  box-shadow: var(--v-shadow);
 }
 
 /* 预览图：等它到了再淡入 */
@@ -4014,7 +4077,7 @@ html[data-theme='light'] .dlg-scrim {
 .viewer-loader i {
   width: 8px;
   height: 8px;
-  background: #ffd21f;
+  background: var(--accent);
   opacity: 0.2;
   animation: viewerPulse 1.2s ease-in-out infinite;
 }
@@ -4044,14 +4107,14 @@ html[data-theme='light'] .dlg-scrim {
   display: grid;
   place-items: center;
   border-radius: 999px;
-  color: #f5f5f7;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--v-fg);
+  background: var(--v-btn);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .viewer-nav:hover,
 .viewer-tool:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--v-btn-hover);
 }
 
 .viewer-nav {
@@ -4090,15 +4153,15 @@ html[data-theme='light'] .dlg-scrim {
 }
 
 .viewer-tool.is-on {
-  color: #0c0c0b;
-  background: rgba(255, 255, 255, 0.82);
+  color: var(--v-on-fg);
+  background: var(--v-on-bg);
 }
 
 .viewer-tool.is-on:hover {
-  background: #fff;
+  background: var(--v-on-bg-hover);
 }
 
-/* 右侧信息栏：固定深色，两套主题下都读得清 */
+/* 右侧信息栏：底色和文字都跟着主题走 */
 .viewer-info {
   position: absolute;
   top: 0;
@@ -4110,11 +4173,11 @@ html[data-theme='light'] .dlg-scrim {
   /* 固定宽度：收起时整体滑出去，内容不跟着挤 */
   width: 340px;
   padding: 34px 26px 26px;
-  border-left: 1px solid rgba(255, 255, 255, 0.09);
-  background: rgba(0, 0, 0, 0.6);
+  border-left: 1px solid var(--v-line);
+  background: var(--v-panel);
   overflow-y: auto;
   overscroll-behavior: contain;
-  color: #f5f5f7;
+  color: var(--v-fg);
   transition: transform 0.36s var(--ease), opacity 0.24s ease;
 }
 
@@ -4155,7 +4218,7 @@ html[data-theme='light'] .dlg-scrim {
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.38);
+  color: var(--v-faint);
 }
 
 .viewer-title {
@@ -4169,7 +4232,7 @@ html[data-theme='light'] .dlg-scrim {
   margin-top: 14px;
   font-size: 0.8125rem;
   line-height: 1.75;
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--v-fg-2);
   overflow-wrap: anywhere;
 }
 
@@ -4184,11 +4247,11 @@ html[data-theme='light'] .dlg-scrim {
   margin-top: 16px;
   padding: 9px 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--v-btn-line);
   border-radius: 8px;
   font-size: 0.75rem;
-  color: #f5f5f7;
-  background: rgba(255, 255, 255, 0.04);
+  color: var(--v-fg);
+  background: var(--v-btn-soft);
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
@@ -4198,8 +4261,8 @@ html[data-theme='light'] .dlg-scrim {
 }
 
 .viewer-original:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.32);
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--v-btn-line-hover);
+  background: var(--v-btn-soft-hover);
 }
 
 .viewer-original.is-busy {
@@ -4208,22 +4271,22 @@ html[data-theme='light'] .dlg-scrim {
 
 .viewer-original.is-done,
 .viewer-original:disabled {
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.48);
+  border-color: var(--v-line);
+  color: var(--v-muted);
   background: transparent;
   opacity: 1;
   cursor: default;
 }
 
 .viewer-original.is-failed {
-  border-color: rgba(255, 128, 128, 0.45);
-  color: #ffb4b4;
+  border-color: var(--v-danger-line);
+  color: var(--v-danger);
 }
 
 .viewer-original-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: rgba(255, 255, 255, 0.13);
+  background: var(--v-fill);
   transition: width 0.2s linear;
   pointer-events: none;
 }
@@ -4238,19 +4301,19 @@ html[data-theme='light'] .dlg-scrim {
   grid-template-columns: 62px minmax(0, 1fr);
   gap: 10px;
   padding: 8px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid var(--v-rule);
 }
 
 .viewer-meta dt {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--v-muted);
 }
 
 .viewer-meta dd {
   font-family: var(--mono);
   font-size: 0.6875rem;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--v-value);
   overflow-wrap: anywhere;
 }
 
@@ -4260,16 +4323,16 @@ html[data-theme='light'] .dlg-scrim {
   gap: 5px;
   flex-shrink: 0;
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--v-btn-line);
   border-radius: 999px;
   font-size: 0.6875rem;
-  color: #f5f5f7;
+  color: var(--v-fg);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .viewer-download:hover {
-  border-color: rgba(255, 255, 255, 0.32);
-  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--v-btn-line-hover);
+  background: var(--v-btn);
 }
 
 .viewer-download.is-busy {
@@ -4308,7 +4371,7 @@ html[data-theme='light'] .dlg-scrim {
     max-height: 38vh;
     padding: 18px 18px 22px;
     border-left: none;
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    border-top: 1px solid var(--v-line);
     transition: max-height 0.36s var(--ease), opacity 0.24s ease,
       padding 0.36s var(--ease), border-color 0.2s ease;
   }
