@@ -1,3 +1,9 @@
+2026-12-3 23:05 #Rust
+
+Talc已以Apache2.0 OR MIT双协议开源，项目已经具备基本功能
+
+---
+
 2026-11-28 22:31 #工程
 
 主域从 `home.leipishu.com` 换成了 `www.leipishu.com`。子域名算独立站点，权重不和根域共享，之前一直挂在 home 上等于把根域晾在一边。canonical、sitemap、OG 都由 config 里的一处生成，改完重新构建就全跟过来了；麻烦的是老的 home 得 301 过去，路径要保留，不然外链全掉到首页。
