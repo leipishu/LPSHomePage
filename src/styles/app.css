@@ -2017,9 +2017,35 @@ a.bento-tag:hover::before,
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-height: 52vh;
+  /* 尽量占满侧栏可用高度，长目录也不把末尾章节（如附录）藏在滚动区外 */
+  max-height: calc(100vh - var(--nav-h) - 48px);
   overflow-y: auto;
-  scrollbar-width: thin;
+}
+
+/* Firefox：细滚动条 + 主题色滑块（不与 ::-webkit-scrollbar 混用，否则标准属性会压制自定义伪元素） */
+@supports not selector(::-webkit-scrollbar) {
+  .toc {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
+}
+
+/* Chromium / Safari：细轨 + 圆角滑块，hover 提亮，深浅主题自适应 */
+.toc::-webkit-scrollbar {
+  width: 6px;
+}
+
+.toc::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.toc::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border-radius: 999px;
+}
+
+.toc::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }
 
 .toc-link {
