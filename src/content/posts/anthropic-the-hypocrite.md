@@ -4,7 +4,7 @@ date: 2026-12-23 19:30
 draft: false
 tags: [Anthropic, AI, Claude, 开源]
 categories: []
-cover: /covers/anthropic-the-hypocrite.png
+cover: /covers/anthropic-the-hypocrite.jpg
 summary: Anthropic 的虚伪是结构性的：安全是对外的权力语言，对内却是可豁免的选项。它要的不是市场，而是垄断“安全”的定义权与准入权。
 ---
 
@@ -149,7 +149,7 @@ bond15后来更新了说明。他在工业界和学术界从事形式化验证�
 
 PR #27删不掉Rattle。Anthropic的仓库不会合并它，Claude Approvals也读不完它。但**它从来不是一次真的代码合并请求**。几千个LGTM和Approve，几万个表情——那是一群开发者在用GitHub唯一不会删除的语言，写一份Anthropic的审查报告。**报告结论只有一句话：你嘴上说安全，手上做垄断；那我们就在你的代码仓库里，用你的代码审查工具，投一次不信任票。** 我也顺手点了个赞成~
 
-如果各位项目原本不是MIT协议，但是想要抵制Anthropic和Claude，[附录](https://)里面有一份`DECLAUDE.md`模板，欢迎取用！
+如果各位项目原本不是MIT协议，但是想要抵制Anthropic和Claude，[附录](#附录)里面有一份`DECLAUDE.md`模板，欢迎取用！
 
 ## 结语
 
